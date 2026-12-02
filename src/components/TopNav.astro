@@ -1,0 +1,91 @@
+---
+interface Props {
+  activePage?: 'home' | 'watch-together';
+  overlay?: boolean;
+}
+
+const { activePage = 'home', overlay = false } = Astro.props;
+---
+
+<header class={`top-nav ${overlay ? 'top-nav--overlay' : ''}`} id="top-nav">
+  <div class="top-nav__left">
+    <a href="/" class="nf-logo" aria-label="Netflix Home">NETFLIX</a>
+    <nav aria-label="Primary">
+      <ul class="top-nav__links">
+        <li>
+          <a href="/" class={`top-nav__link ${activePage === 'home' ? 'top-nav__link--active' : ''}`}>Home</a>
+        </li>
+        <li><a href="/#top-10" class="top-nav__link">TV Shows</a></li>
+        <li><a href="/#trending" class="top-nav__link">Movies</a></li>
+        <li><a href="/#because-you-watched" class="top-nav__link">New &amp; Popular</a></li>
+        <li><a href="/#my-list" class="top-nav__link">My List</a></li>
+        <li><a href="/#continue-watching" class="top-nav__link">Browse by Languages</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="top-nav__right">
+    <a
+      href="/watch-together"
+      class={`wt-nav-btn ${activePage === 'watch-together' ? 'wt-nav-btn--active' : ''}`}
+      data-testid="nav-watch-together"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="9" cy="8.5" r="3.2" fill="currentColor" />
+        <circle cx="16.2" cy="9.2" r="2.6" fill="currentColor" />
+        <path
+          d="M3.5 18.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M15.2 14.2c2.1.2 4.3 1.7 4.3 4.3"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span>Watch Together</span>
+    </a>
+
+    <button type="button" class="nav-icon-btn" aria-label="Search catalog" id="nav-search-btn" title="Quick search in Watch Together">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <span class="nav-kids">Kids</span>
+
+    <button type="button" class="nav-icon-btn" aria-label="Notifications" title="No new notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+    </button>
+
+    <div class="nav-profile" aria-label="Profile Alex">
+      <span class="nav-avatar">A</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5 6 8l3.5-3.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.getElementById('top-nav');
+  if (nav?.classList.contains('top-nav--overlay')) {
+    const onScroll = () => {
+      nav.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  const searchBtn = document.getElementById('nav-search-btn');
+  searchBtn?.addEventListener('click', () => {
+    window.location.href = '/watch-together';
+  });
+</script>

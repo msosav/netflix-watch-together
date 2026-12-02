@@ -1,0 +1,922 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+---
+
+<BaseLayout title="Watch Together — Group Voting | Netflix" activePage="watch-together">
+  <div class="wt-page voting-page">
+    <FlowSteps step={3} />
+
+    <div class="voting-header-row">
+      <header class="wt-header" style="margin-bottom: 0;">
+        <h1 class="wt-title" id="voting-title">Rank your top 3 picks</h1>
+        <p class="wt-subtitle" id="voting-subtitle">
+          Drag and drop your top 3 titles onto the podium — or click a title to assign it in order.
+        </p>
+      </header>
+
+      <div class="voter-roster" id="voter-roster" aria-label="Voting progress by participant"></div>
+    </div>
+
+    <!-- Pass-the-screen Privacy Handoff Card (shown between participants) -->
+    <section class="handoff-card wt-panel" id="handoff-card" hidden>
+      <div class="handoff-avatar" id="handoff-avatar">S</div>
+      <span class="handoff-eyebrow" id="handoff-eyebrow">NEXT VOTER · 2 OF 3</span>
+      <h2 class="handoff-title" id="handoff-title">Pass the screen to Sam</h2>
+      <p class="handoff-desc">
+        Previous votes are saved and hidden so everyone can rank their honest top 3.
+      </p>
+      <button type="button" class="btn btn--primary btn--lg" id="start-turn-btn" data-testid="start-turn-btn">
+        Start Voting
+      </button>
+    </section>
+
+    <!-- Active Voting Workspace -->
+    <div id="voting-workspace">
+      <div class="turn-banner" id="turn-banner">
+        <span class="turn-banner__avatar" id="turn-avatar">A</span>
+        <div>
+          <strong id="turn-name">Alex's turn</strong>
+          <span class="turn-banner__meta" id="turn-meta">Voter 1 of 3 · 1st = 3 pts · 2nd = 2 pts · 3rd = 1 pt</span>
+        </div>
+        <span class="turn-banner__progress" id="slot-progress">0 of 3 spots filled</span>
+      </div>
+
+      <!-- Interactive 2 - 1 - 3 Podium Drop Zones -->
+      <section class="vote-podium-stage" aria-label="Top 3 voting podium">
+        <!-- 2nd Place (Left) -->
+        <div class="podium-column podium-column--2">
+          <div class="podium-rank-label">2ND CHOICE · +2 PTS</div>
+          <div
+            class="podium-dropzone"
+            data-slot="1"
+            data-testid="podium-slot-2"
+            tabindex="0"
+            role="region"
+            aria-label="Second place podium drop zone"
+          ></div>
+          <div class="podium-pedestal podium-pedestal--2">
+            <span>2</span>
+          </div>
+        </div>
+
+        <!-- 1st Place (Center) -->
+        <div class="podium-column podium-column--1">
+          <div class="podium-rank-label podium-rank-label--first">★ 1ST CHOICE · +3 PTS</div>
+          <div
+            class="podium-dropzone podium-dropzone--first"
+            data-slot="0"
+            data-testid="podium-slot-1"
+            tabindex="0"
+            role="region"
+            aria-label="First place podium drop zone"
+          ></div>
+          <div class="podium-pedestal podium-pedestal--1">
+            <span>1</span>
+          </div>
+        </div>
+
+        <!-- 3rd Place (Right) -->
+        <div class="podium-column podium-column--3">
+          <div class="podium-rank-label">3RD CHOICE · +1 PT</div>
+          <div
+            class="podium-dropzone"
+            data-slot="2"
+            data-testid="podium-slot-3"
+            tabindex="0"
+            role="region"
+            aria-label="Third place podium drop zone"
+          ></div>
+          <div class="podium-pedestal podium-pedestal--3">
+            <span>3</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shortlist Pool -->
+      <section class="pool-section" aria-label="Available shortlist titles">
+        <div class="pool-header">
+          <h2 class="pool-title">Shortlist titles</h2>
+          <span class="pool-hint">Drag any card onto #1, #2, or #3 — or use the quick rank buttons</span>
+        </div>
+        <div class="pool-grid" id="pool-grid"></div>
+      </section>
+
+      <div class="wt-footer-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <a href="/watch-together/shortlist" class="btn btn--outline">‹ Back to Shortlist</a>
+          <button type="button" class="btn btn--ghost" id="clear-picks-btn">Clear My Picks</button>
+        </div>
+
+        <div class="wt-footer-right">
+          <span class="vote-helper-text" id="vote-helper-text">Place 3 titles on the podium to finish</span>
+          <button type="button" class="btn btn--primary btn--lg" id="finish-vote-btn" data-testid="finish-vote-btn" disabled>
+            Finish Voting
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .voting-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .voter-roster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  :global(.roster-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px 6px 7px;
+    border-radius: var(--nf-radius-pill);
+    background: var(--nf-surface);
+    border: 1px solid var(--nf-border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--nf-text-muted);
+  }
+
+  :global(.roster-pill--current) {
+    background: rgba(229, 9, 20, 0.16);
+    border-color: var(--nf-red);
+    color: var(--nf-white);
+  }
+
+  :global(.roster-pill--done) {
+    border-color: rgba(70, 211, 105, 0.45);
+    color: var(--nf-text-secondary);
+  }
+
+  :global(.roster-pill__dot) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--nf-white);
+  }
+
+  .handoff-card {
+    max-width: 560px;
+    margin: 48px auto;
+    text-align: center;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .handoff-card[hidden] {
+    display: none;
+  }
+
+  .handoff-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--nf-white);
+    margin-bottom: 4px;
+  }
+
+  .handoff-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--nf-red);
+  }
+
+  .handoff-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  .handoff-desc {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    color: var(--nf-text-muted);
+    max-width: 400px;
+    line-height: 1.5;
+  }
+
+  .turn-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--nf-surface);
+    border: 1px solid var(--nf-border);
+    border-radius: var(--nf-radius-md);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .turn-banner__avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--nf-white);
+  }
+
+  .turn-banner__meta {
+    display: block;
+    font-size: 13px;
+    color: var(--nf-text-muted);
+    margin-top: 2px;
+  }
+
+  .turn-banner__progress {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--nf-white);
+    background: #242424;
+    border: 1px solid #3c3c3c;
+    padding: 6px 12px;
+    border-radius: var(--nf-radius-pill);
+  }
+
+  /* Podium Stage */
+  .vote-podium-stage {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    align-items: end;
+    gap: 20px;
+    max-width: 960px;
+    margin: 0 auto 36px;
+  }
+
+  .podium-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .podium-rank-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--nf-text-muted);
+  }
+
+  .podium-rank-label--first {
+    color: var(--nf-red);
+  }
+
+  .podium-dropzone {
+    width: 100%;
+    min-height: 158px;
+    border-radius: var(--nf-radius-md);
+    border: 2px dashed #4a4a4a;
+    background: rgba(255, 255, 255, 0.025);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    transition: border-color var(--nf-transition), background-color var(--nf-transition), transform var(--nf-transition);
+  }
+
+  .podium-dropzone--first {
+    min-height: 174px;
+    border-color: rgba(229, 9, 20, 0.55);
+    background: rgba(229, 9, 20, 0.05);
+  }
+
+  .podium-dropzone.is-dragover {
+    border-color: var(--nf-white);
+    background: rgba(255, 255, 255, 0.12);
+    transform: scale(1.02);
+  }
+
+  .podium-dropzone.is-filled {
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.28);
+    padding: 0;
+    overflow: hidden;
+    background: var(--nf-surface);
+  }
+
+  .podium-dropzone--first.is-filled {
+    border-color: var(--nf-red);
+  }
+
+  :global(.dropzone-placeholder) {
+    text-align: center;
+    color: var(--nf-text-dim);
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 12px;
+  }
+
+  :global(.dropzone-placeholder strong) {
+    display: block;
+    color: var(--nf-text-muted);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  :global(.placed-card) {
+    width: 100%;
+    position: relative;
+    cursor: grab;
+  }
+
+  :global(.placed-card:active) {
+    cursor: grabbing;
+  }
+
+  :global(.placed-card__remove) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.88);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: var(--nf-white);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.placed-card__remove:hover) {
+    background: var(--nf-red);
+    border-color: var(--nf-red);
+  }
+
+  :global(.placed-card__bar) {
+    padding: 10px 12px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  :global(.placed-card__title) {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nf-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.placed-card__meta) {
+    font-size: 11px;
+    color: var(--nf-text-muted);
+    flex-shrink: 0;
+  }
+
+  .podium-pedestal {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    user-select: none;
+  }
+
+  .podium-pedestal--1 {
+    height: 118px;
+    background: var(--nf-podium-1);
+    border-top: 3px solid var(--nf-red);
+    color: var(--nf-white);
+    font-size: 54px;
+  }
+
+  .podium-pedestal--2 {
+    height: 84px;
+    background: var(--nf-podium-2);
+    border-top: 3px solid var(--nf-border-subtle);
+    color: var(--nf-text-muted);
+    font-size: 42px;
+  }
+
+  .podium-pedestal--3 {
+    height: 60px;
+    background: var(--nf-podium-3);
+    border-top: 3px solid var(--nf-border-subtle);
+    color: var(--nf-text-muted);
+    font-size: 36px;
+  }
+
+  /* Pool Section */
+  .pool-section {
+    background: var(--nf-surface);
+    border: 1px solid var(--nf-border);
+    border-radius: var(--nf-radius-md);
+    padding: 20px 24px;
+  }
+
+  .pool-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pool-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .pool-hint {
+    font-size: 13px;
+    color: var(--nf-text-muted);
+  }
+
+  .pool-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  :global(.pool-card) {
+    background: #202020;
+    border: 1px solid #353535;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: grab;
+    transition: transform var(--nf-transition), border-color var(--nf-transition), opacity var(--nf-transition);
+  }
+
+  :global(.pool-card:hover) {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  :global(.pool-card.is-dragging) {
+    opacity: 0.45;
+    transform: scale(0.97);
+  }
+
+  :global(.pool-card.is-placed) {
+    opacity: 0.55;
+    border-color: rgba(229, 9, 20, 0.5);
+  }
+
+  :global(.pool-card__body) {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  :global(.pool-card__top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  :global(.pool-card__title) {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nf-white);
+    line-height: 1.25;
+  }
+
+  :global(.pool-card__info) {
+    background: transparent;
+    border: none;
+    color: var(--nf-text-muted);
+    font-size: 14px;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  :global(.pool-card__info:hover) {
+    color: var(--nf-white);
+  }
+
+  :global(.pool-card__meta) {
+    font-size: 11px;
+    color: var(--nf-text-muted);
+  }
+
+  :global(.pool-card__ranks) {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  :global(.quick-rank-btn) {
+    flex: 1;
+    padding: 5px 0;
+    border-radius: 4px;
+    border: 1px solid #4d4d4d;
+    background: #171717;
+    color: var(--nf-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color var(--nf-transition), color var(--nf-transition), border-color var(--nf-transition);
+  }
+
+  :global(.quick-rank-btn:hover) {
+    border-color: var(--nf-white);
+    color: var(--nf-white);
+  }
+
+  :global(.quick-rank-btn.is-active) {
+    background: var(--nf-red);
+    border-color: var(--nf-red);
+    color: var(--nf-white);
+  }
+
+  .vote-helper-text {
+    font-size: 14px;
+    color: var(--nf-text-muted);
+  }
+
+  @media (max-width: 1100px) {
+    .pool-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .vote-podium-stage {
+      grid-template-columns: 1fr;
+    }
+    .podium-column--1 {
+      order: -1;
+    }
+    .podium-pedestal {
+      height: 44px !important;
+      font-size: 24px !important;
+    }
+    .pool-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  import { CATALOG_BY_ID } from '../../data/catalog';
+  import { renderPosterHtml } from '../../lib/posterArt';
+  import { DEFAULT_SHORTLIST_IDS, loadState, saveState } from '../../lib/watchTogetherStore';
+
+  const state = loadState();
+  if (state.shortlistIds.length < 3) {
+    state.shortlistIds = [...DEFAULT_SHORTLIST_IDS];
+    saveState(state);
+  }
+
+  let currentVoterIdx = 0;
+  let showingHandoff = false;
+  let currentPicks: [string | null, string | null, string | null] = [null, null, null];
+  let draggedTitleId: string | null = null;
+  let draggedFromSlot: number | null = null;
+
+  const rosterEl = document.getElementById('voter-roster') as HTMLElement;
+  const handoffCard = document.getElementById('handoff-card') as HTMLElement;
+  const handoffAvatar = document.getElementById('handoff-avatar') as HTMLElement;
+  const handoffEyebrow = document.getElementById('handoff-eyebrow') as HTMLElement;
+  const handoffTitle = document.getElementById('handoff-title') as HTMLElement;
+  const startTurnBtn = document.getElementById('start-turn-btn') as HTMLButtonElement;
+  const workspaceEl = document.getElementById('voting-workspace') as HTMLElement;
+
+  const turnAvatar = document.getElementById('turn-avatar') as HTMLElement;
+  const turnName = document.getElementById('turn-name') as HTMLElement;
+  const turnMeta = document.getElementById('turn-meta') as HTMLElement;
+  const slotProgress = document.getElementById('slot-progress') as HTMLElement;
+  const poolGrid = document.getElementById('pool-grid') as HTMLElement;
+  const clearBtn = document.getElementById('clear-picks-btn') as HTMLButtonElement;
+  const helperText = document.getElementById('vote-helper-text') as HTMLElement;
+  const finishBtn = document.getElementById('finish-vote-btn') as HTMLButtonElement;
+  const dropzones = Array.from(document.querySelectorAll<HTMLElement>('.podium-dropzone'));
+
+  function escapeHtml(text: string): string {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
+  function assignTitleToSlot(titleId: string, targetSlot: number) {
+    const existingSlot = currentPicks.indexOf(titleId);
+    const occupant = currentPicks[targetSlot];
+
+    if (existingSlot === targetSlot) return;
+
+    if (existingSlot !== -1) {
+      // Swap with occupant if moving between podium slots
+      currentPicks[existingSlot] = occupant;
+      currentPicks[targetSlot] = titleId;
+    } else {
+      currentPicks[targetSlot] = titleId;
+    }
+    renderWorkspace();
+  }
+
+  function assignTitleToNextOpenSlot(titleId: string) {
+    const existingSlot = currentPicks.indexOf(titleId);
+    if (existingSlot !== -1) {
+      currentPicks[existingSlot] = null;
+      renderWorkspace();
+      return;
+    }
+    const openIdx = currentPicks.indexOf(null);
+    if (openIdx !== -1) {
+      currentPicks[openIdx] = titleId;
+      renderWorkspace();
+    }
+  }
+
+  function renderRoster() {
+    rosterEl.innerHTML = state.participants
+      .map((p, idx) => {
+        const done = idx < currentVoterIdx;
+        const active = idx === currentVoterIdx;
+        const cls = done ? 'roster-pill--done' : active ? 'roster-pill--current' : '';
+        return `
+          <span class="roster-pill ${cls}">
+            <span class="roster-pill__dot" style="background: ${done ? '#46d369' : p.color}; color: ${done ? '#000' : '#fff'};">
+              ${done ? '✓' : escapeHtml(p.name.charAt(0).toUpperCase())}
+            </span>
+            <span>${escapeHtml(p.name)}</span>
+          </span>
+        `;
+      })
+      .join('');
+  }
+
+  function renderWorkspace() {
+    renderRoster();
+
+    const voter = state.participants[currentVoterIdx];
+    if (!voter) return;
+
+    if (showingHandoff) {
+      handoffCard.hidden = false;
+      workspaceEl.hidden = true;
+      handoffAvatar.style.background = voter.color;
+      handoffAvatar.textContent = voter.name.charAt(0).toUpperCase();
+      handoffEyebrow.textContent = `NEXT VOTER · ${currentVoterIdx + 1} OF ${state.participants.length}`;
+      handoffTitle.textContent = `Pass the screen to ${voter.name}`;
+      return;
+    }
+
+    handoffCard.hidden = true;
+    workspaceEl.hidden = false;
+
+    turnAvatar.style.background = voter.color;
+    turnAvatar.textContent = voter.name.charAt(0).toUpperCase();
+    turnName.textContent = `${voter.name}'s turn`;
+    turnMeta.textContent = `Voter ${currentVoterIdx + 1} of ${state.participants.length} · 1st = 3 pts · 2nd = 2 pts · 3rd = 1 pt`;
+
+    const filledCount = currentPicks.filter(Boolean).length;
+    slotProgress.textContent = `${filledCount} of 3 spots filled`;
+
+    // Render 3 podium slots
+    for (const dz of dropzones) {
+      const slotIdx = Number(dz.dataset.slot);
+      const titleId = currentPicks[slotIdx];
+      dz.classList.toggle('is-filled', Boolean(titleId));
+
+      if (titleId && CATALOG_BY_ID[titleId]) {
+        const item = CATALOG_BY_ID[titleId];
+        dz.innerHTML = `
+          <div class="placed-card" draggable="true" data-placed-id="${item.id}" data-placed-slot="${slotIdx}">
+            <button type="button" class="placed-card__remove" data-remove-slot="${slotIdx}" aria-label="Remove ${escapeHtml(item.title)} from #${slotIdx + 1}" title="Remove">✕</button>
+            ${renderPosterHtml(item, { variant: 'landscape', showTitle: false })}
+            <div class="placed-card__bar">
+              <span class="placed-card__title">${escapeHtml(item.title)}</span>
+              <span class="placed-card__meta">${item.durationLabel}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const labels = ['1st Choice', '2nd Choice', '3rd Choice'];
+        dz.innerHTML = `
+          <div class="dropzone-placeholder">
+            <strong>Drop ${labels[slotIdx]}</strong>
+            <span>Drag a title here or click below</span>
+          </div>
+        `;
+      }
+    }
+
+    // Render 5 shortlist pool cards
+    poolGrid.innerHTML = state.shortlistIds
+      .map((id) => {
+        const item = CATALOG_BY_ID[id];
+        if (!item) return '';
+        const assignedSlot = currentPicks.indexOf(id);
+        const badge = assignedSlot !== -1 ? `#${assignedSlot + 1} Pick` : undefined;
+        return `
+          <div
+            class="pool-card ${assignedSlot !== -1 ? 'is-placed' : ''}"
+            draggable="true"
+            data-pool-id="${item.id}"
+            data-testid="pool-card-${item.id}"
+          >
+            ${renderPosterHtml(item, { variant: 'landscape', showTitle: false, badge })}
+            <div class="pool-card__body">
+              <div class="pool-card__top">
+                <span class="pool-card__title">${escapeHtml(item.title)}</span>
+                <button type="button" class="pool-card__info" data-detail-id="${item.id}" aria-label="More info about ${escapeHtml(item.title)}" title="More info">ⓘ</button>
+              </div>
+              <span class="pool-card__meta">${item.genres[0]} · ${item.durationLabel}</span>
+              <div class="pool-card__ranks">
+                <button type="button" class="quick-rank-btn ${assignedSlot === 0 ? 'is-active' : ''}" data-quick-rank="${item.id}" data-rank="0" aria-label="Set ${escapeHtml(item.title)} as 1st choice">#1</button>
+                <button type="button" class="quick-rank-btn ${assignedSlot === 1 ? 'is-active' : ''}" data-quick-rank="${item.id}" data-rank="1" aria-label="Set ${escapeHtml(item.title)} as 2nd choice">#2</button>
+                <button type="button" class="quick-rank-btn ${assignedSlot === 2 ? 'is-active' : ''}" data-quick-rank="${item.id}" data-rank="2" aria-label="Set ${escapeHtml(item.title)} as 3rd choice">#3</button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const remaining = 3 - filledCount;
+    const isLastVoter = currentVoterIdx === state.participants.length - 1;
+    const nextVoter = state.participants[currentVoterIdx + 1];
+
+    finishBtn.disabled = remaining > 0;
+    if (remaining > 0) {
+      helperText.textContent = `Place ${remaining} more ${remaining === 1 ? 'title' : 'titles'} on the podium to finish`;
+      finishBtn.textContent = isLastVoter ? 'Finish Voting & See Results' : 'Finish Voting';
+    } else {
+      helperText.textContent = 'Top 3 locked in and ready!';
+      finishBtn.textContent = isLastVoter
+        ? 'Finish Voting & See Results →'
+        : `Finish Voting · Next: ${nextVoter.name} →`;
+    }
+  }
+
+  // Drag & Drop handlers on pool cards
+  poolGrid.addEventListener('dragstart', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-pool-id]');
+    if (!card?.dataset.poolId) return;
+    draggedTitleId = card.dataset.poolId;
+    draggedFromSlot = null;
+    card.classList.add('is-dragging');
+    e.dataTransfer?.setData('text/plain', draggedTitleId);
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+  });
+
+  poolGrid.addEventListener('dragend', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-pool-id]');
+    card?.classList.remove('is-dragging');
+    draggedTitleId = null;
+    draggedFromSlot = null;
+    dropzones.forEach((dz) => dz.classList.remove('is-dragover'));
+  });
+
+  // Click handlers on pool cards (quick rank buttons, info button, or card click)
+  poolGrid.addEventListener('click', (e) => {
+    const infoBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-detail-id]');
+    if (infoBtn?.dataset.detailId) {
+      e.stopPropagation();
+      window.openTitleDetail?.(infoBtn.dataset.detailId);
+      return;
+    }
+
+    const rankBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-quick-rank]');
+    if (rankBtn?.dataset.quickRank && rankBtn.dataset.rank !== undefined) {
+      e.stopPropagation();
+      const titleId = rankBtn.dataset.quickRank;
+      const slot = Number(rankBtn.dataset.rank);
+      if (currentPicks[slot] === titleId) {
+        currentPicks[slot] = null;
+        renderWorkspace();
+      } else {
+        assignTitleToSlot(titleId, slot);
+      }
+      return;
+    }
+
+    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-pool-id]');
+    if (card?.dataset.poolId) {
+      assignTitleToNextOpenSlot(card.dataset.poolId);
+    }
+  });
+
+  // Dropzone handlers (accept from pool or swap between slots)
+  for (const dz of dropzones) {
+    dz.addEventListener('dragstart', (e) => {
+      const placed = (e.target as HTMLElement).closest<HTMLElement>('[data-placed-id]');
+      if (!placed?.dataset.placedId) return;
+      draggedTitleId = placed.dataset.placedId;
+      draggedFromSlot = Number(placed.dataset.placedSlot);
+      e.dataTransfer?.setData('text/plain', draggedTitleId);
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
+
+    dz.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      dz.classList.add('is-dragover');
+    });
+
+    dz.addEventListener('dragleave', () => {
+      dz.classList.remove('is-dragover');
+    });
+
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('is-dragover');
+      const targetSlot = Number(dz.dataset.slot);
+      const id = draggedTitleId || e.dataTransfer?.getData('text/plain');
+      if (id && CATALOG_BY_ID[id]) {
+        assignTitleToSlot(id, targetSlot);
+      }
+      draggedTitleId = null;
+      draggedFromSlot = null;
+    });
+
+    dz.addEventListener('click', (e) => {
+      const removeBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-remove-slot]');
+      if (removeBtn?.dataset.removeSlot !== undefined) {
+        const slot = Number(removeBtn.dataset.removeSlot);
+        currentPicks[slot] = null;
+        renderWorkspace();
+      }
+    });
+  }
+
+  // Allow dropping a placed podium card back onto the pool to remove it
+  poolGrid.addEventListener('dragover', (e) => {
+    if (draggedFromSlot !== null) {
+      e.preventDefault();
+    }
+  });
+
+  poolGrid.addEventListener('drop', (e) => {
+    if (draggedFromSlot !== null) {
+      e.preventDefault();
+      currentPicks[draggedFromSlot] = null;
+      draggedFromSlot = null;
+      draggedTitleId = null;
+      renderWorkspace();
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    currentPicks = [null, null, null];
+    renderWorkspace();
+  });
+
+  startTurnBtn.addEventListener('click', () => {
+    showingHandoff = false;
+    renderWorkspace();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (currentPicks.some((p) => !p)) return;
+    const voter = state.participants[currentVoterIdx];
+    state.votes[voter.id] = [currentPicks[0]!, currentPicks[1]!, currentPicks[2]!];
+    state.tieBreakerWinnerId = null;
+    saveState(state);
+
+    if (currentVoterIdx < state.participants.length - 1) {
+      currentVoterIdx += 1;
+      currentPicks = [null, null, null];
+      showingHandoff = true;
+      renderWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.location.href = '/watch-together/podium';
+    }
+  });
+
+  renderWorkspace();
+</script>

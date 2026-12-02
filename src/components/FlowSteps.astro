@@ -1,0 +1,31 @@
+---
+interface Props {
+  step: 1 | 2 | 3 | 4 | 5;
+  showTieBreaker?: boolean;
+}
+
+const { step, showTieBreaker = false } = Astro.props;
+
+const steps = [
+  { num: 1, label: 'Filters & Group' },
+  { num: 2, label: 'Shortlist' },
+  { num: 3, label: 'Voting' },
+  { num: 4, label: 'Podium' },
+  ...(showTieBreaker ? [{ num: 5, label: 'Tie Breaker' }] : []),
+];
+---
+
+<nav class="flow-steps" aria-label="Watch Together progress">
+  {steps.map((s, idx) => {
+    const state = s.num < step ? 'flow-step--done' : s.num === step ? 'flow-step--active' : '';
+    return (
+      <>
+        {idx > 0 && <span class="flow-step__sep" aria-hidden="true" />}
+        <span class={`flow-step ${state}`} aria-current={s.num === step ? 'step' : undefined}>
+          <span class="flow-step__dot">{s.num < step ? '✓' : s.num}</span>
+          <span>{s.label}</span>
+        </span>
+      </>
+    );
+  })}
+</nav>

@@ -1,0 +1,290 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+---
+
+<BaseLayout title="Watch Together — Your Shortlist | Netflix" activePage="watch-together">
+  <div class="wt-page">
+    <div class="shortlist-top">
+      <FlowSteps step={2} />
+    </div>
+
+    <header class="wt-header">
+      <h1 class="wt-title">Your shortlist</h1>
+      <p class="wt-subtitle" id="shortlist-subtitle">
+        5 titles match your filters. Click any title for full details before voting.
+      </p>
+    </header>
+
+    <div class="shortlist-meta-bar">
+      <div class="active-filters" id="active-filters"></div>
+      <div class="shortlist-meta-right">
+        <span class="shortlist-count" id="shortlist-count">5 titles · 3 voters</span>
+        <button type="button" class="btn btn--outline btn--sm" id="shuffle-btn" hidden>
+          ↻ Shuffle 5
+        </button>
+      </div>
+    </div>
+
+    <section class="shortlist-grid" id="shortlist-grid" aria-label="Shortlisted titles"></section>
+
+    <div class="wt-footer-bar">
+      <a href="/watch-together" class="btn btn--outline" data-testid="back-to-filters">
+        ‹ Back to Filters
+      </a>
+
+      <div class="wt-footer-right">
+        <span class="shortlist-footer-hint" id="shortlist-footer-hint">Everyone will rank their top 3</span>
+        <button type="button" class="btn btn--primary btn--lg" id="go-to-voting-btn" data-testid="go-to-voting">
+          Go to Voting →
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .shortlist-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .active-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .shortlist-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .shortlist-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nf-white);
+  }
+
+  .shortlist-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  :global(.shortlist-card) {
+    background: var(--nf-surface);
+    border: 1px solid var(--nf-border);
+    border-radius: var(--nf-radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    padding: 0;
+    transition: transform var(--nf-transition), border-color var(--nf-transition), box-shadow var(--nf-transition);
+  }
+
+  :global(.shortlist-card:hover) {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  :global(.shortlist-card__body) {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+
+  :global(.shortlist-card__title) {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nf-white);
+    line-height: 1.25;
+  }
+
+  :global(.shortlist-card__meta) {
+    margin: 0;
+    font-size: 12px;
+    color: var(--nf-text-muted);
+  }
+
+  :global(.shortlist-card__desc) {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: #c7c7c7;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  :global(.shortlist-card__footer) {
+    padding-top: 10px;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--nf-text-secondary);
+  }
+
+  :global(.shortlist-card:hover .shortlist-card__more) {
+    color: var(--nf-white);
+    text-decoration: underline;
+  }
+
+  :global(.close-match-tag) {
+    font-size: 11px;
+    color: #fbbf24;
+    font-weight: 600;
+  }
+
+  .shortlist-footer-hint {
+    font-size: 14px;
+    color: var(--nf-text-muted);
+  }
+
+  @media (max-width: 1180px) {
+    .shortlist-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .shortlist-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shortlist-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { CATALOG_BY_ID } from '../../data/catalog';
+  import { renderPosterHtml } from '../../lib/posterArt';
+  import {
+    formatSelectedFilters,
+    hasAnyFilter,
+    loadState,
+    saveState,
+    selectShortlist,
+  } from '../../lib/watchTogetherStore';
+
+  const state = loadState();
+
+  const subtitleEl = document.getElementById('shortlist-subtitle') as HTMLElement;
+  const activeFiltersEl = document.getElementById('active-filters') as HTMLElement;
+  const countEl = document.getElementById('shortlist-count') as HTMLElement;
+  const shuffleBtn = document.getElementById('shuffle-btn') as HTMLButtonElement;
+  const gridEl = document.getElementById('shortlist-grid') as HTMLElement;
+  const footerHintEl = document.getElementById('shortlist-footer-hint') as HTMLElement;
+  const goToVotingBtn = document.getElementById('go-to-voting-btn') as HTMLButtonElement;
+
+  function escapeHtml(text: string): string {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
+  function render() {
+    const selection = selectShortlist(state.filters, state.shuffleSeed);
+    const pills = formatSelectedFilters(state.filters);
+
+    // Keep state.shortlistIds synchronized if empty or mismatched
+    const currentItems =
+      state.shortlistIds.length === 5
+        ? state.shortlistIds.map((id) => ({
+            item: CATALOG_BY_ID[id],
+            exact: selection.exactMatches.some((m) => m.id === id),
+          }))
+        : selection.shortlist;
+
+    state.shortlistIds = currentItems.map((entry) => entry.item.id);
+    saveState(state);
+
+    if (hasAnyFilter(state.filters)) {
+      activeFiltersEl.innerHTML = pills
+        .map((p) => `<span class="pill pill--selected pill--static">${escapeHtml(p)}</span>`)
+        .join('');
+    } else {
+      activeFiltersEl.innerHTML = `<span class="pill pill--selected pill--static">Featured Picks</span>`;
+    }
+
+    const voterCount = state.participants.length;
+    countEl.textContent = `${currentItems.length} titles · ${voterCount} ${voterCount === 1 ? 'voter' : 'voters'}`;
+    footerHintEl.textContent = `${voterCount} ${voterCount === 1 ? 'person' : 'people'} will pick their top 3`;
+
+    if (selection.totalExactCount > 5) {
+      shuffleBtn.hidden = false;
+      subtitleEl.textContent = `Showing 5 of ${selection.totalExactCount} matching titles. Click any card for full details before voting.`;
+    } else {
+      shuffleBtn.hidden = true;
+      subtitleEl.textContent = `5 titles selected from your filters. Click any card for full details before voting.`;
+    }
+
+    gridEl.innerHTML = currentItems
+      .map(({ item, exact }) => {
+        const meta = `${item.genres[0]} · ${item.moods[0]} · ${item.durationLabel}`;
+        const badge = !exact && hasAnyFilter(state.filters) ? 'Close match' : `${item.matchPercent}% Match`;
+        return `
+          <button type="button" class="shortlist-card" data-detail-id="${item.id}" data-testid="shortlist-card">
+            ${renderPosterHtml(item, { variant: 'square', showTitle: false, badge })}
+            <div class="shortlist-card__body">
+              <h2 class="shortlist-card__title">${escapeHtml(item.title)}</h2>
+              <p class="shortlist-card__meta">${escapeHtml(meta)}</p>
+              <p class="shortlist-card__desc">${escapeHtml(item.description)}</p>
+              <div class="shortlist-card__footer">
+                <span class="shortlist-card__more">ⓘ More info</span>
+                ${!exact && hasAnyFilter(state.filters) ? '<span class="close-match-tag">Close match</span>' : `<span>${item.year}</span>`}
+              </div>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  gridEl.addEventListener('click', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-detail-id]');
+    if (card?.dataset.detailId) {
+      window.openTitleDetail?.(card.dataset.detailId);
+    }
+  });
+
+  shuffleBtn.addEventListener('click', () => {
+    state.shuffleSeed += 1;
+    const selection = selectShortlist(state.filters, state.shuffleSeed);
+    state.shortlistIds = selection.shortlist.map((s) => s.item.id);
+    state.votes = {};
+    state.tieBreakerWinnerId = null;
+    saveState(state);
+    render();
+  });
+
+  goToVotingBtn.addEventListener('click', () => {
+    state.votes = {};
+    state.tieBreakerWinnerId = null;
+    saveState(state);
+    window.location.href = '/watch-together/voting';
+  });
+
+  render();
+</script>

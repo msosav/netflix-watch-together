@@ -1,0 +1,740 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+---
+
+<BaseLayout title="Watch Together — Tie Breaker | Netflix" activePage="watch-together">
+  <div class="wt-page tie-breaker-page">
+    <div class="tb-top-bar">
+      <a href="/watch-together/podium" class="btn btn--outline btn--sm" id="back-to-podium-btn">
+        ‹ Back to Podium
+      </a>
+      <FlowSteps step={5} showTieBreaker={true} />
+    </div>
+
+    <header class="wt-header wt-header--centered">
+      <h1 class="wt-title" id="tb-heading">Let fate decide!</h1>
+      <p class="wt-subtitle" id="tb-subtitle">
+        Spin the wheel to break the tie. Every tied title gets an equal slice.
+      </p>
+    </header>
+
+    <!-- Ready & Spinning State -->
+    <section class="roulette-stage" id="roulette-stage">
+      <div class="wheel-column">
+        <div class="wheel-shell" id="wheel-shell">
+          <!-- Spinning outer motion arcs -->
+          <svg class="spin-arcs" viewBox="0 0 560 560" aria-hidden="true">
+            <circle cx="280" cy="280" r="266" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-dasharray="90 120 70 150" stroke-linecap="round" />
+            <circle cx="280" cy="280" r="274" fill="none" stroke="rgba(229,9,20,0.75)" stroke-width="2.5" stroke-dasharray="50 180 80 140" stroke-linecap="round" />
+          </svg>
+
+          <!-- Top Pointer -->
+          <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">
+            <svg width="42" height="44" viewBox="0 0 42 44" fill="none">
+              <path d="M21 42 4 4h34L21 42Z" fill="#ffffff" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <!-- Rotating Wheel SVG -->
+          <div class="wheel-rotor" id="wheel-rotor">
+            <svg id="wheel-svg" viewBox="0 0 500 500" class="wheel-svg" role="img" aria-label="Tie breaker roulette wheel"></svg>
+          </div>
+
+          <!-- Center SPIN button -->
+          <button type="button" class="wheel-spin-btn" id="spin-btn" data-testid="spin-wheel-btn">
+            SPIN
+          </button>
+        </div>
+
+        <p class="wheel-status" id="wheel-status" aria-live="polite">Press SPIN to start</p>
+      </div>
+
+      <!-- Right Legend -->
+      <aside class="wheel-legend wt-panel" aria-label="Titles on the wheel">
+        <h2 class="wheel-legend__title">On the wheel</h2>
+        <ul class="wheel-legend__list" id="wheel-legend-list"></ul>
+      </aside>
+    </section>
+
+    <!-- Winner Selected State -->
+    <section class="winner-stage" id="winner-stage" hidden>
+      <div class="winner-wheel-col">
+        <div class="mini-wheel-wrap">
+          <div class="wheel-pointer wheel-pointer--sm" aria-hidden="true">
+            <svg width="32" height="34" viewBox="0 0 42 44" fill="none">
+              <path d="M21 42 4 4h34L21 42Z" fill="#ffffff" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="mini-wheel-rotor" id="mini-wheel-rotor">
+            <svg id="mini-wheel-svg" viewBox="0 0 500 500" class="wheel-svg" aria-hidden="true"></svg>
+          </div>
+          <div class="mini-wheel-center" aria-hidden="true">✓</div>
+        </div>
+        <p class="winner-wheel-caption" id="winner-wheel-caption">Picked by the wheel from 2 tied titles</p>
+      </div>
+
+      <div class="winner-poster-col">
+        <button type="button" class="winner-poster-btn" id="winner-poster-btn" aria-label="View winning title details"></button>
+      </div>
+
+      <div class="winner-info-col">
+        <span class="winner-eyebrow">TIE BREAKER WINNER</span>
+        <h2 class="winner-title" id="winner-title">Office Escape</h2>
+        <p class="winner-meta" id="winner-meta">Comedy · Funny · 1h 45m · PG-13 · 2024</p>
+        <p class="winner-desc" id="winner-desc"></p>
+        <p class="winner-also" id="winner-also"></p>
+
+        <div class="winner-actions">
+          <button type="button" class="btn btn--primary btn--lg winner-play-btn" id="winner-play-btn" data-testid="winner-play-btn">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
+              <path d="M1.5 1.2 14.8 9 1.5 16.8V1.2Z" />
+            </svg>
+            <span>Play</span>
+          </button>
+
+          <div class="winner-secondary-actions">
+            <button type="button" class="btn btn--outline" id="spin-again-btn" data-testid="spin-again-btn">
+              Spin Again
+            </button>
+            <a href="/watch-together" class="btn btn--outline">Change Filters</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tb-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .tb-top-bar :global(.flow-steps) {
+    margin-bottom: 0;
+  }
+
+  /* Ready & Spinning Stage */
+  .roulette-stage {
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 310px);
+    align-items: center;
+    gap: 48px;
+    max-width: 1040px;
+    margin: 24px auto 0;
+  }
+
+  .roulette-stage[hidden] {
+    display: none;
+  }
+
+  .wheel-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .wheel-shell {
+    position: relative;
+    width: min(490px, 84vw);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spin-arcs {
+    position: absolute;
+    inset: -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 40px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+
+  .wheel-shell.is-spinning .spin-arcs {
+    opacity: 1;
+    animation: spin-arcs-rot 1.6s linear infinite;
+  }
+
+  @keyframes spin-arcs-rot {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+    transition: transform 80ms ease;
+  }
+
+  .wheel-pointer.is-tick {
+    transform: translateX(-50%) rotate(-10deg);
+  }
+
+  .wheel-rotor {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    padding: 8px;
+    background: #141414;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    will-change: transform;
+  }
+
+  .wheel-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .wheel-spin-btn {
+    position: absolute;
+    z-index: 10;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    border: 3px solid #141414;
+    background: var(--nf-white);
+    color: #000000;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    transition: transform var(--nf-transition), background-color var(--nf-transition), color var(--nf-transition);
+  }
+
+  .wheel-spin-btn:hover:not(:disabled) {
+    transform: scale(1.05);
+    background: #f0f0f0;
+  }
+
+  .wheel-spin-btn:disabled {
+    background: #555555;
+    color: var(--nf-white);
+    cursor: default;
+  }
+
+  .wheel-status {
+    margin: 0;
+    font-size: 20px;
+    color: var(--nf-text-muted);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .wheel-status.is-active {
+    color: var(--nf-white);
+    font-weight: 700;
+  }
+
+  .wheel-legend {
+    padding: 22px 24px;
+  }
+
+  .wheel-legend__title {
+    margin: 0 0 18px 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .wheel-legend__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  :global(.legend-item) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  :global(.legend-swatch) {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  :global(.legend-name) {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--nf-white);
+    display: block;
+    line-height: 1.25;
+  }
+
+  :global(.legend-meta) {
+    font-size: 12px;
+    color: var(--nf-text-muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Winner Selected Stage */
+  .winner-stage {
+    display: grid;
+    grid-template-columns: 310px 300px minmax(320px, 1fr);
+    align-items: center;
+    gap: 44px;
+    max-width: 1200px;
+    margin: 32px auto 0;
+  }
+
+  .winner-stage[hidden] {
+    display: none;
+  }
+
+  .winner-wheel-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mini-wheel-wrap {
+    position: relative;
+    width: 290px;
+    height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wheel-pointer--sm {
+    top: -10px;
+  }
+
+  .mini-wheel-rotor {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    padding: 6px;
+    background: #141414;
+  }
+
+  .mini-wheel-center {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--nf-white);
+    color: #000000;
+    border: 3px solid #141414;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .winner-wheel-caption {
+    margin: 0;
+    font-size: 13px;
+    color: var(--nf-text-muted);
+    text-align: center;
+  }
+
+  .winner-poster-btn {
+    width: 100%;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--nf-radius-md);
+    overflow: hidden;
+    background: var(--nf-surface);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+    transition: transform var(--nf-transition), border-color var(--nf-transition);
+  }
+
+  .winner-poster-btn:hover {
+    transform: translateY(-4px);
+    border-color: var(--nf-white);
+  }
+
+  .winner-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--nf-red);
+    margin-bottom: 8px;
+  }
+
+  .winner-title {
+    margin: 0 0 10px 0;
+    font-size: clamp(32px, 3.6vw, 44px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+
+  .winner-meta {
+    margin: 0 0 18px 0;
+    font-size: 15px;
+    color: var(--nf-text-muted);
+  }
+
+  .winner-desc {
+    margin: 0 0 16px 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--nf-text-secondary);
+  }
+
+  .winner-also {
+    margin: 0 0 28px 0;
+    font-size: 13px;
+    color: var(--nf-text-dim);
+    line-height: 1.5;
+  }
+
+  .winner-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 440px;
+  }
+
+  .winner-play-btn {
+    width: 100%;
+  }
+
+  .winner-secondary-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 1080px) {
+    .roulette-stage {
+      grid-template-columns: 1fr;
+    }
+    .wheel-legend {
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .winner-stage {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      text-align: center;
+    }
+    .winner-poster-col {
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .winner-actions {
+      margin: 0 auto;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import type { TitleItem } from '../../data/catalog';
+  import { renderPosterHtml } from '../../lib/posterArt';
+  import {
+    computeLeaderboard,
+    DEFAULT_SHORTLIST_IDS,
+    loadState,
+    saveState,
+  } from '../../lib/watchTogetherStore';
+
+  const SLICE_COLORS = ['#2a2a2a', '#4d4d4d', '#383838', '#5c5c5c', '#452427'];
+  const HIGHLIGHT_COLOR = '#7a7a7a';
+
+  const state = loadState();
+  if (state.shortlistIds.length < 2) {
+    state.shortlistIds = [...DEFAULT_SHORTLIST_IDS];
+  }
+
+  const leaderboard = computeLeaderboard(state.shortlistIds, state.participants, state.votes);
+  const tiedEntries =
+    leaderboard.isTie && leaderboard.tiedForFirst.length >= 2
+      ? leaderboard.tiedForFirst
+      : leaderboard.entries.slice(0, 2);
+
+  const wheelTitles: TitleItem[] = tiedEntries.map((e) => e.item);
+  const tiedScore = tiedEntries[0]?.points ?? 0;
+
+  const headingEl = document.getElementById('tb-heading') as HTMLElement;
+  const subtitleEl = document.getElementById('tb-subtitle') as HTMLElement;
+  const rouletteStage = document.getElementById('roulette-stage') as HTMLElement;
+  const winnerStage = document.getElementById('winner-stage') as HTMLElement;
+  const wheelShell = document.getElementById('wheel-shell') as HTMLElement;
+  const wheelRotor = document.getElementById('wheel-rotor') as HTMLElement;
+  const wheelSvg = document.getElementById('wheel-svg') as unknown as SVGSVGElement;
+  const wheelPointer = document.getElementById('wheel-pointer') as HTMLElement;
+  const spinBtn = document.getElementById('spin-btn') as HTMLButtonElement;
+  const statusEl = document.getElementById('wheel-status') as HTMLElement;
+  const legendList = document.getElementById('wheel-legend-list') as HTMLElement;
+
+  const miniWheelRotor = document.getElementById('mini-wheel-rotor') as HTMLElement;
+  const miniWheelSvg = document.getElementById('mini-wheel-svg') as unknown as SVGSVGElement;
+  const winnerWheelCaption = document.getElementById('winner-wheel-caption') as HTMLElement;
+  const winnerPosterBtn = document.getElementById('winner-poster-btn') as HTMLButtonElement;
+  const winnerTitleEl = document.getElementById('winner-title') as HTMLElement;
+  const winnerMetaEl = document.getElementById('winner-meta') as HTMLElement;
+  const winnerDescEl = document.getElementById('winner-desc') as HTMLElement;
+  const winnerAlsoEl = document.getElementById('winner-also') as HTMLElement;
+  const winnerPlayBtn = document.getElementById('winner-play-btn') as HTMLButtonElement;
+  const spinAgainBtn = document.getElementById('spin-again-btn') as HTMLButtonElement;
+
+  let currentRotation = 0;
+  let isSpinning = false;
+  let winnerItem: TitleItem | null = null;
+
+  function escapeXml(str: string): string {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function wrapLines(text: string, maxChars = 13): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let current = '';
+    for (const w of words) {
+      if ((current + ' ' + w).trim().length <= maxChars || !current) {
+        current = (current + ' ' + w).trim();
+      } else {
+        lines.push(current);
+        current = w;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.slice(0, 3);
+  }
+
+  function buildWheelSvgMarkup(items: TitleItem[], highlightIndex = -1): string {
+    const n = items.length;
+    const cx = 250;
+    const cy = 250;
+    const r = 244;
+    const sliceDeg = 360 / n;
+    // Offset so slice 0 is centered directly at 12 o'clock (-90deg) when rotation = 0
+    const startOffset = -90 - sliceDeg / 2;
+
+    const slices = items
+      .map((item, idx) => {
+        const a0 = ((startOffset + idx * sliceDeg) * Math.PI) / 180;
+        const a1 = ((startOffset + (idx + 1) * sliceDeg) * Math.PI) / 180;
+        const x0 = cx + r * Math.cos(a0);
+        const y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1);
+        const y1 = cy + r * Math.sin(a1);
+        const largeArc = sliceDeg > 180 ? 1 : 0;
+
+        const midDeg = startOffset + (idx + 0.5) * sliceDeg;
+        const midRad = (midDeg * Math.PI) / 180;
+        const labelR = n === 2 ? 142 : 156;
+        const lx = cx + labelR * Math.cos(midRad);
+        const ly = cy + labelR * Math.sin(midRad);
+
+        const isWin = idx === highlightIndex;
+        const fill = isWin ? HIGHLIGHT_COLOR : SLICE_COLORS[idx % SLICE_COLORS.length];
+        const stroke = isWin ? '#ffffff' : '#141414';
+        const strokeWidth = isWin ? 4 : 3;
+
+        const lines = wrapLines(item.title, n <= 3 ? 15 : 12);
+        const fontSize = n <= 3 ? 21 : 17;
+        const lineHeight = fontSize + 4;
+        const startY = ly - ((lines.length - 1) * lineHeight) / 2;
+
+        const textSpans = lines
+          .map(
+            (line, lineIdx) =>
+              `<tspan x="${lx.toFixed(1)}" y="${(startY + lineIdx * lineHeight).toFixed(1)}">${escapeXml(line)}</tspan>`
+          )
+          .join('');
+
+        return `
+          <g>
+            <path
+              d="M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z"
+              fill="${fill}"
+              stroke="${stroke}"
+              stroke-width="${strokeWidth}"
+            />
+            <text
+              text-anchor="middle"
+              dominant-baseline="middle"
+              fill="${isWin ? '#111111' : '#ffffff'}"
+              font-family="Inter, sans-serif"
+              font-size="${fontSize}"
+              font-weight="800"
+            >${textSpans}</text>
+          </g>
+        `;
+      })
+      .join('');
+
+    return slices;
+  }
+
+  function renderLegend() {
+    legendList.innerHTML = wheelTitles
+      .map((item, idx) => {
+        const color = SLICE_COLORS[idx % SLICE_COLORS.length];
+        return `
+          <li class="legend-item">
+            <span class="legend-swatch" style="background: ${color};"></span>
+            <div>
+              <span class="legend-name">${escapeXml(item.title)}</span>
+              <span class="legend-meta">${item.durationLabel}${tiedScore > 0 ? ` · Tied at ${tiedScore} pts` : ''}</span>
+            </div>
+          </li>
+        `;
+      })
+      .join('');
+  }
+
+  function renderReadyState() {
+    headingEl.textContent = 'Let fate decide!';
+    subtitleEl.textContent = `Spin the wheel to break the ${wheelTitles.length}-way tie. Every tied title gets an equal slice.`;
+    rouletteStage.hidden = false;
+    winnerStage.hidden = true;
+    wheelSvg.innerHTML = buildWheelSvgMarkup(wheelTitles);
+    renderLegend();
+    spinBtn.disabled = false;
+    spinBtn.textContent = 'SPIN';
+    statusEl.textContent = 'Press SPIN to start';
+    statusEl.classList.remove('is-active');
+  }
+
+  function showWinner(winnerIdx: number) {
+    winnerItem = wheelTitles[winnerIdx];
+    state.tieBreakerWinnerId = winnerItem.id;
+    saveState(state);
+
+    headingEl.textContent = "Tonight's pick!";
+    subtitleEl.textContent = 'The wheel has spoken. Grab the snacks.';
+
+    rouletteStage.hidden = true;
+    winnerStage.hidden = false;
+
+    // Place the winning slice at index 0 (12 o'clock) so all labels render cleanly upright
+    const orderedForMini = [
+      ...wheelTitles.slice(winnerIdx),
+      ...wheelTitles.slice(0, winnerIdx),
+    ];
+    miniWheelSvg.innerHTML = buildWheelSvgMarkup(orderedForMini, 0);
+    miniWheelRotor.style.transform = 'rotate(0deg)';
+
+    winnerWheelCaption.textContent = `Picked by the wheel from ${wheelTitles.length} tied titles`;
+    winnerPosterBtn.innerHTML = renderPosterHtml(winnerItem, { variant: 'portrait', showTitle: true });
+    winnerTitleEl.textContent = winnerItem.title;
+    winnerMetaEl.textContent = `${winnerItem.genres[0]} · ${winnerItem.moods[0]} · ${winnerItem.durationLabel} · ${winnerItem.maturityRating} · ${winnerItem.year}`;
+    winnerDescEl.textContent = winnerItem.description;
+
+    const others = wheelTitles.filter((t) => t.id !== winnerItem!.id).map((t) => t.title);
+    winnerAlsoEl.textContent = others.length > 0 ? `Also on the wheel: ${others.join(', ')}` : '';
+  }
+
+  function spinWheel() {
+    if (isSpinning) return;
+    isSpinning = true;
+
+    const n = wheelTitles.length;
+    const sliceDeg = 360 / n;
+    const winnerIdx = Math.floor(Math.random() * n);
+
+    // Slice `winnerIdx` is centered at 12 o'clock when rotation ≡ -winnerIdx * sliceDeg (mod 360)
+    const targetMod = (((-winnerIdx * sliceDeg) % 360) + 360) % 360;
+    const jitter = (Math.random() - 0.5) * (sliceDeg * 0.45);
+    const fullSpins = 6 * 360;
+    const currentMod = ((currentRotation % 360) + 360) % 360;
+    const deltaToTarget = ((targetMod - currentMod) + 360) % 360;
+    const startRotation = currentRotation;
+    const targetRotation = startRotation + fullSpins + deltaToTarget + jitter;
+
+    wheelShell.classList.add('is-spinning');
+    spinBtn.disabled = true;
+    spinBtn.textContent = '•••';
+    statusEl.textContent = "Choosing tonight's winner...";
+    statusEl.classList.add('is-active');
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reducedMotion ? 250 : 4100;
+    const startTime = performance.now();
+    let lastSliceBoundary = Math.floor(startRotation / sliceDeg);
+
+    function easeOutQuart(t: number): number {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function frame(now: number) {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = easeOutQuart(progress);
+      const angle = startRotation + (targetRotation - startRotation) * eased;
+
+      wheelRotor.style.transform = `rotate(${angle}deg)`;
+
+      // Subtle pointer tick when crossing a slice divider
+      const boundary = Math.floor((angle + sliceDeg / 2) / sliceDeg);
+      if (boundary !== lastSliceBoundary) {
+        lastSliceBoundary = boundary;
+        wheelPointer.classList.add('is-tick');
+        window.setTimeout(() => wheelPointer.classList.remove('is-tick'), 75);
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        currentRotation = targetRotation;
+        wheelShell.classList.remove('is-spinning');
+        isSpinning = false;
+        window.setTimeout(() => {
+          showWinner(winnerIdx);
+        }, 420);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  spinBtn.addEventListener('click', spinWheel);
+
+  spinAgainBtn.addEventListener('click', () => {
+    renderReadyState();
+    wheelRotor.style.transform = `rotate(${currentRotation}deg)`;
+    window.setTimeout(() => spinWheel(), 120);
+  });
+
+  winnerPosterBtn.addEventListener('click', () => {
+    if (winnerItem) window.openTitleDetail?.(winnerItem.id);
+  });
+
+  winnerPlayBtn.addEventListener('click', () => {
+    if (winnerItem) window.openPlayer?.(winnerItem.id);
+  });
+
+  renderReadyState();
+</script>

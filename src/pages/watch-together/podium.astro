@@ -1,0 +1,566 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+---
+
+<BaseLayout title="Watch Together — Voting Results | Netflix" activePage="watch-together">
+  <div class="wt-page">
+    <FlowSteps step={4} />
+
+    <header class="wt-header results-header">
+      <div>
+        <h1 class="wt-title">Voting results</h1>
+        <p class="wt-subtitle" id="results-subtitle">Loading group results…</p>
+      </div>
+      <div class="tie-banner" id="tie-banner" hidden>
+        <span class="tie-banner__pill">TIE DETECTED</span>
+        <span id="tie-banner-text">2 titles tied for #1</span>
+        <a href="/watch-together/tie-breaker" class="btn btn--red btn--sm" data-testid="tie-breaker-btn-top">
+          Tie Breaker →
+        </a>
+      </div>
+    </header>
+
+    <section class="results-layout">
+      <!-- Left: Leaderboard Table -->
+      <div class="leaderboard-table" aria-label="Voting leaderboard">
+        <div class="leaderboard-row leaderboard-row--head">
+          <span class="col-rank">RANKING</span>
+          <span class="col-title">TITLE</span>
+          <span class="col-votes">POINTS</span>
+        </div>
+        <div id="leaderboard-rows"></div>
+      </div>
+
+      <!-- Right: Podium & Tie State -->
+      <div class="results-podium-wrap" id="results-podium-wrap"></div>
+    </section>
+
+    <div class="wt-footer-bar">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="/watch-together/voting" class="btn btn--outline">‹ Vote Again</a>
+        <a href="/watch-together" class="btn btn--ghost">Change Filters</a>
+      </div>
+      <a href="/" class="btn btn--ghost">Back to Netflix Home</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .results-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .tie-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(229, 9, 20, 0.14);
+    border: 1px solid rgba(229, 9, 20, 0.55);
+    border-radius: var(--nf-radius-md);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nf-white);
+  }
+
+  .tie-banner[hidden] {
+    display: none;
+  }
+
+  .tie-banner__pill {
+    background: var(--nf-red);
+    color: var(--nf-white);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .results-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 500px) 1fr;
+    gap: 44px;
+    align-items: end;
+  }
+
+  /* Leaderboard Table */
+  .leaderboard-table {
+    background: var(--nf-surface);
+    border: 1px solid var(--nf-border);
+    border-radius: var(--nf-radius-md);
+    overflow: hidden;
+    align-self: start;
+  }
+
+  .leaderboard-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--nf-border);
+  }
+
+  .leaderboard-row:last-child {
+    border-bottom: none;
+  }
+
+  .leaderboard-row--head {
+    height: 48px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--nf-text-muted);
+  }
+
+  :global(.lb-item-row) {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    border: none;
+    border-bottom: 1px solid var(--nf-border);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    transition: background-color var(--nf-transition);
+  }
+
+  :global(.lb-item-row:last-child) {
+    border-bottom: none;
+  }
+
+  :global(.lb-item-row:hover) {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  :global(.lb-item-row--first) {
+    background: rgba(229, 9, 20, 0.14);
+  }
+
+  :global(.lb-item-row--first:hover) {
+    background: rgba(229, 9, 20, 0.2);
+  }
+
+  .col-rank,
+  :global(.lb-rank) {
+    width: 72px;
+    flex-shrink: 0;
+  }
+
+  :global(.lb-rank) {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--nf-white);
+  }
+
+  :global(.lb-rank--first) {
+    color: var(--nf-red);
+  }
+
+  :global(.lb-rank--muted) {
+    color: var(--nf-text-muted);
+  }
+
+  .col-title,
+  :global(.lb-title-cell) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.lb-title-main) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nf-white);
+  }
+
+  :global(.lb-tied-chip) {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--nf-white);
+    background: var(--nf-red);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  :global(.lb-title-sub) {
+    display: block;
+    font-size: 12px;
+    color: var(--nf-text-muted);
+    margin-top: 3px;
+    font-weight: 400;
+  }
+
+  .col-votes,
+  :global(.lb-points) {
+    width: 72px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  :global(.lb-points) {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--nf-text-secondary);
+  }
+
+  :global(.lb-item-row--first .lb-points) {
+    color: var(--nf-white);
+  }
+
+  /* Podium Area */
+  .results-podium-wrap {
+    width: 100%;
+  }
+
+  :global(.podium-standard) {
+    display: grid;
+    grid-template-columns: 1fr 1.16fr 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  :global(.podium-spot) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  :global(.podium-eyebrow) {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--nf-red);
+    text-transform: uppercase;
+  }
+
+  :global(.podium-card-btn) {
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--nf-border-strong);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #2b2b2b;
+    color: inherit;
+    text-align: left;
+    transition: transform var(--nf-transition), border-color var(--nf-transition);
+  }
+
+  :global(.podium-card-btn:hover) {
+    transform: translateY(-2px);
+    border-color: var(--nf-white);
+  }
+
+  :global(.podium-votes-text) {
+    font-size: 14px;
+    color: var(--nf-text-muted);
+    margin: 0;
+  }
+
+  :global(.podium-play-btn) {
+    width: 100%;
+  }
+
+  :global(.podium-block) {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    user-select: none;
+  }
+
+  :global(.podium-block--1) {
+    height: 270px;
+    background: var(--nf-podium-1);
+    border-top: 3px solid var(--nf-red);
+    color: var(--nf-white);
+    font-size: 86px;
+  }
+
+  :global(.podium-block--2) {
+    height: 196px;
+    background: var(--nf-podium-2);
+    border-top: 3px solid var(--nf-border-subtle);
+    color: var(--nf-text-muted);
+    font-size: 62px;
+  }
+
+  :global(.podium-block--3) {
+    height: 138px;
+    background: var(--nf-podium-3);
+    border-top: 3px solid var(--nf-border-subtle);
+    color: var(--nf-text-muted);
+    font-size: 62px;
+  }
+
+  /* Tie State Podium */
+  :global(.podium-tie-box) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  :global(.podium-tie-header) {
+    text-align: center;
+  }
+
+  :global(.podium-tie-cards) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    width: 100%;
+  }
+
+  :global(.podium-tie-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  :global(.podium-tie-cta) {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  :global(.podium-block--tie) {
+    width: 100%;
+    min-height: 188px;
+    padding: 24px;
+    background: var(--nf-podium-1);
+    border-top: 3px solid var(--nf-red);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  :global(.podium-block--tie .tie-big-num) {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--nf-white);
+  }
+
+  :global(.podium-block--tie .tie-caption) {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nf-text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1120px) {
+    .results-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    :global(.podium-standard) {
+      grid-template-columns: 1fr;
+    }
+    :global(.podium-spot--first) {
+      order: -1;
+    }
+    :global(.podium-block--1),
+    :global(.podium-block--2),
+    :global(.podium-block--3) {
+      height: 84px;
+      font-size: 40px;
+    }
+  }
+</style>
+
+<script>
+  import { renderPosterHtml } from '../../lib/posterArt';
+  import {
+    computeLeaderboard,
+    DEFAULT_SHORTLIST_IDS,
+    loadState,
+    saveState,
+    type LeaderboardEntry,
+  } from '../../lib/watchTogetherStore';
+
+  const state = loadState();
+  if (state.shortlistIds.length < 3) {
+    state.shortlistIds = [...DEFAULT_SHORTLIST_IDS];
+  }
+
+  // If someone visits /watch-together/podium directly without voting yet, seed realistic sample votes
+  const hasVotes = Object.keys(state.votes).length > 0;
+  if (!hasVotes) {
+    const ids = state.shortlistIds;
+    const samplePicks: Array<[string, string, string]> = [
+      [ids[1] ?? ids[0], ids[0], ids[2]],
+      [ids[1] ?? ids[0], ids[0], ids[3] ?? ids[2]],
+      [ids[0], ids[1] ?? ids[0], ids[2]],
+    ];
+    state.participants.forEach((p, idx) => {
+      state.votes[p.id] = samplePicks[idx % samplePicks.length];
+    });
+    saveState(state);
+  }
+
+  const result = computeLeaderboard(state.shortlistIds, state.participants, state.votes);
+
+  const subtitleEl = document.getElementById('results-subtitle') as HTMLElement;
+  const tieBanner = document.getElementById('tie-banner') as HTMLElement;
+  const tieBannerText = document.getElementById('tie-banner-text') as HTMLElement;
+  const rowsEl = document.getElementById('leaderboard-rows') as HTMLElement;
+  const podiumWrap = document.getElementById('results-podium-wrap') as HTMLElement;
+
+  function escapeHtml(text: string): string {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
+  function formatBreakdown(entry: LeaderboardEntry): string {
+    const parts: string[] = [];
+    if (entry.firstCount > 0) parts.push(`#1 ×${entry.firstCount}`);
+    if (entry.secondCount > 0) parts.push(`#2 ×${entry.secondCount}`);
+    if (entry.thirdCount > 0) parts.push(`#3 ×${entry.thirdCount}`);
+    if (parts.length === 0) return 'No top-3 votes';
+    return `${entry.votesCount} ${entry.votesCount === 1 ? 'vote' : 'votes'} · ${parts.join(', ')}`;
+  }
+
+  const voterWord = result.totalVoters === 1 ? 'voter' : 'voters';
+  const titleCount = result.entries.length;
+
+  if (result.isTie) {
+    subtitleEl.textContent = `${result.totalVoters} ${voterWord}  ·  ${titleCount} titles  ·  ${result.tiedForFirst.length} titles tied for #1`;
+    tieBanner.hidden = false;
+    tieBannerText.textContent = `${result.tiedForFirst.length} titles tied for 1st place`;
+  } else {
+    const winner = result.entries[0];
+    subtitleEl.textContent = `${result.totalVoters} ${voterWord}  ·  ${titleCount} titles  ·  ${winner.item.title} wins tonight`;
+    tieBanner.hidden = true;
+  }
+
+  // Render Leaderboard Rows
+  rowsEl.innerHTML = result.entries
+    .map((entry) => {
+      const isFirst = entry.rank === 1 && entry.points > 0;
+      const isMuted = entry.rank >= 4 || entry.points === 0;
+      const rankClass = isFirst ? 'lb-rank--first' : isMuted ? 'lb-rank--muted' : '';
+      return `
+        <button type="button" class="lb-item-row ${isFirst ? 'lb-item-row--first' : ''}" data-detail-id="${entry.item.id}">
+          <span class="lb-rank ${rankClass}">#${entry.rank}</span>
+          <span class="lb-title-cell">
+            <span class="lb-title-main">
+              <span>${escapeHtml(entry.item.title)}</span>
+              ${isFirst && result.isTie ? '<span class="lb-tied-chip">TIED</span>' : ''}
+            </span>
+            <span class="lb-title-sub">${escapeHtml(formatBreakdown(entry))}</span>
+          </span>
+          <span class="lb-points">${entry.points} pts</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  // Render Podium
+  if (result.isTie) {
+    const tied = result.tiedForFirst;
+    podiumWrap.innerHTML = `
+      <div class="podium-tie-box" data-testid="tie-podium">
+        <div class="podium-tie-header">
+          <span class="podium-eyebrow">TIE FOR #1 · ${tied.length} TITLES TIED</span>
+        </div>
+
+        <div class="podium-tie-cards">
+          ${tied
+            .map(
+              (entry) => `
+              <div class="podium-tie-card">
+                <button type="button" class="podium-card-btn" data-detail-id="${entry.item.id}">
+                  ${renderPosterHtml(entry.item, { variant: 'landscape', showTitle: true, badge: `${entry.points} pts` })}
+                </button>
+                <p class="podium-votes-text">${escapeHtml(formatBreakdown(entry))}</p>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+
+        <a href="/watch-together/tie-breaker" class="btn btn--red btn--lg podium-tie-cta" data-testid="tie-breaker-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v9l6.36 6.36M12 12 5.64 18.36M12 12h9" />
+          </svg>
+          <span>Tie Breaker</span>
+        </a>
+
+        <div class="podium-block--tie">
+          <span class="tie-big-num">1</span>
+          <span class="tie-caption">${tied.length} Titles Tied for First Place · Spin the Wheel to Decide</span>
+        </div>
+      </div>
+    `;
+  } else {
+    const first = result.entries[0];
+    const second = result.entries[1];
+    const third = result.entries[2];
+
+    const renderSpot = (entry: LeaderboardEntry | undefined, place: 1 | 2 | 3) => {
+      if (!entry) return '<div></div>';
+      return `
+        <div class="podium-spot ${place === 1 ? 'podium-spot--first' : ''}">
+          ${place === 1 ? `<span class="podium-eyebrow">TONIGHT'S PICK</span>` : ''}
+          <button type="button" class="podium-card-btn" data-detail-id="${entry.item.id}">
+            ${renderPosterHtml(entry.item, { variant: 'landscape', showTitle: true })}
+          </button>
+          <p class="podium-votes-text">${entry.points} pts · ${entry.votesCount} ${entry.votesCount === 1 ? 'vote' : 'votes'}</p>
+          <button type="button" class="btn btn--primary podium-play-btn" data-play-id="${entry.item.id}" data-testid="podium-play-${place}">
+            <svg width="15" height="17" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
+              <path d="M1.5 1.2 14.8 9 1.5 16.8V1.2Z" />
+            </svg>
+            <span>Play</span>
+          </button>
+          <div class="podium-block podium-block--${place}">
+            <span>${place}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    podiumWrap.innerHTML = `
+      <div class="podium-standard" data-testid="winner-podium">
+        ${renderSpot(second, 2)}
+        ${renderSpot(first, 1)}
+        ${renderSpot(third, 3)}
+      </div>
+    `;
+  }
+
+  document.addEventListener('click', (e) => {
+    const detailBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-detail-id]');
+    if (detailBtn?.dataset.detailId) {
+      window.openTitleDetail?.(detailBtn.dataset.detailId);
+      return;
+    }
+    const playBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-play-id]');
+    if (playBtn?.dataset.playId) {
+      window.openPlayer?.(playBtn.dataset.playId);
+    }
+  });
+</script>

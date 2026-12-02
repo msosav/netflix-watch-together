@@ -1,0 +1,213 @@
+<div class="modal-backdrop" id="title-detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden>
+  <div class="detail-modal" id="title-detail-modal">
+    <div class="detail-modal__hero">
+      <div class="detail-modal__hero-bg" id="detail-hero-bg"></div>
+      <div class="detail-modal__hero-fade"></div>
+      <button type="button" class="detail-modal__close" id="detail-close-btn" aria-label="Close title details">✕</button>
+      <div class="detail-modal__hero-content">
+        <span class="poster-n-label" id="detail-type-label" style="font-size: 12px; display: block; margin-bottom: 6px;">N FILM</span>
+        <h2 class="detail-modal__title" id="detail-modal-title">Title</h2>
+        <div class="detail-modal__actions">
+          <button type="button" class="btn btn--primary" id="detail-play-btn">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
+              <path d="M1.5 1.2 14.8 9 1.5 16.8V1.2Z" />
+            </svg>
+            <span>Play</span>
+          </button>
+          <button type="button" class="circle-icon-btn" id="detail-list-btn" aria-label="Add to My List" title="Add to My List">+</button>
+          <button type="button" class="circle-icon-btn" id="detail-like-btn" aria-label="Like this title" title="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-modal__body">
+      <div class="detail-modal__grid">
+        <div>
+          <div class="detail-meta-row" id="detail-meta-row"></div>
+          <p class="detail-modal__tagline" id="detail-tagline"></p>
+          <p class="detail-modal__desc" id="detail-desc"></p>
+        </div>
+        <div class="detail-facts" id="detail-facts"></div>
+      </div>
+
+      <h3 class="detail-more-title">More Like This</h3>
+      <div class="detail-more-grid" id="detail-similar-grid"></div>
+
+      <div class="detail-about" id="detail-about"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { CATALOG, CATALOG_BY_ID } from '../data/catalog';
+  import { renderPosterHtml } from '../lib/posterArt';
+
+  const backdrop = document.getElementById('title-detail-backdrop') as HTMLElement | null;
+  const closeBtn = document.getElementById('detail-close-btn') as HTMLButtonElement | null;
+  const heroBg = document.getElementById('detail-hero-bg') as HTMLElement | null;
+  const typeLabel = document.getElementById('detail-type-label') as HTMLElement | null;
+  const titleEl = document.getElementById('detail-modal-title') as HTMLElement | null;
+  const metaRow = document.getElementById('detail-meta-row') as HTMLElement | null;
+  const taglineEl = document.getElementById('detail-tagline') as HTMLElement | null;
+  const descEl = document.getElementById('detail-desc') as HTMLElement | null;
+  const factsEl = document.getElementById('detail-facts') as HTMLElement | null;
+  const similarGrid = document.getElementById('detail-similar-grid') as HTMLElement | null;
+  const aboutEl = document.getElementById('detail-about') as HTMLElement | null;
+  const playBtn = document.getElementById('detail-play-btn') as HTMLButtonElement | null;
+  const listBtn = document.getElementById('detail-list-btn') as HTMLButtonElement | null;
+  const likeBtn = document.getElementById('detail-like-btn') as HTMLButtonElement | null;
+
+  let currentTitleId: string | null = null;
+  const savedList = new Set<string>();
+  const likedSet = new Set<string>();
+
+  function closeModal() {
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    window.setTimeout(() => {
+      if (!backdrop.classList.contains('is-open')) {
+        backdrop.hidden = true;
+      }
+    }, 200);
+    document.body.style.overflow = '';
+  }
+
+  function openModal(id: string) {
+    const item = CATALOG_BY_ID[id];
+    if (!item || !backdrop) return;
+    currentTitleId = id;
+
+    if (heroBg) {
+      heroBg.innerHTML = renderPosterHtml(item, { variant: 'landscape', showTitle: false });
+    }
+    if (typeLabel) {
+      typeLabel.textContent = item.type === 'TV Shows' ? 'N SERIES' : 'N FILM';
+    }
+    if (titleEl) {
+      titleEl.textContent = item.title;
+    }
+    if (metaRow) {
+      metaRow.innerHTML = `
+        <span class="meta-match">${item.matchPercent}% Match</span>
+        <span>${item.year}</span>
+        <span class="meta-badge">${item.maturityRating}</span>
+        <span>${item.durationLabel}</span>
+        <span class="meta-badge">HD</span>
+      `;
+    }
+    if (taglineEl) {
+      taglineEl.textContent = item.rankBadge ? `${item.rankBadge} · ${item.tagline}` : item.tagline;
+    }
+    if (descEl) {
+      descEl.textContent = item.description;
+    }
+    if (factsEl) {
+      factsEl.innerHTML = `
+        <div><span class="detail-facts__label">Cast: </span>${item.cast.join(', ')}</div>
+        <div><span class="detail-facts__label">Genres: </span>${item.genres.join(', ')}</div>
+        <div><span class="detail-facts__label">Mood: </span>${item.moods.join(', ')}</div>
+        <div><span class="detail-facts__label">This ${item.type === 'TV Shows' ? 'show' : 'movie'} is: </span>${item.vibes.join(', ')}</div>
+      `;
+    }
+    if (aboutEl) {
+      aboutEl.innerHTML = `
+        <h4>About ${item.title}</h4>
+        <div><strong>Director:</strong> ${item.director}</div>
+        <div><strong>Cast:</strong> ${item.cast.join(', ')}</div>
+        <div><strong>Genres:</strong> ${item.genres.join(', ')} · <strong>Maturity rating:</strong> ${item.maturityRating}</div>
+      `;
+    }
+    if (similarGrid) {
+      const similar = CATALOG.filter(
+        (other) =>
+          other.id !== item.id &&
+          (other.genres.some((g) => item.genres.includes(g)) || other.moods.some((m) => item.moods.includes(m)))
+      ).slice(0, 6);
+
+      similarGrid.innerHTML = similar
+        .map(
+          (sim) => `
+          <button type="button" class="similar-card" data-open-detail="${sim.id}">
+            ${renderPosterHtml(sim, { variant: 'landscape', showTitle: true })}
+            <div class="similar-card__body">
+              <div class="similar-card__meta">
+                <span class="meta-match">${sim.matchPercent}% Match</span>
+                <span class="meta-badge">${sim.maturityRating}</span>
+                <span style="color: var(--nf-text-muted);">${sim.year}</span>
+              </div>
+              <p class="similar-card__desc">${sim.description}</p>
+            </div>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    if (listBtn) {
+      const inList = savedList.has(id);
+      listBtn.textContent = inList ? '✓' : '+';
+      listBtn.classList.toggle('is-active', inList);
+    }
+    if (likeBtn) {
+      likeBtn.classList.toggle('is-active', likedSet.has(id));
+    }
+
+    backdrop.hidden = false;
+    backdrop.scrollTop = 0;
+    requestAnimationFrame(() => {
+      backdrop.classList.add('is-open');
+    });
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeBtn?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && backdrop && !backdrop.hidden) closeModal();
+  });
+
+  similarGrid?.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-open-detail]');
+    if (target?.dataset.openDetail) {
+      openModal(target.dataset.openDetail);
+    }
+  });
+
+  playBtn?.addEventListener('click', () => {
+    if (!currentTitleId) return;
+    closeModal();
+    window.openPlayer?.(currentTitleId);
+  });
+
+  listBtn?.addEventListener('click', () => {
+    if (!currentTitleId || !listBtn) return;
+    if (savedList.has(currentTitleId)) {
+      savedList.delete(currentTitleId);
+      listBtn.textContent = '+';
+      listBtn.classList.remove('is-active');
+    } else {
+      savedList.add(currentTitleId);
+      listBtn.textContent = '✓';
+      listBtn.classList.add('is-active');
+    }
+  });
+
+  likeBtn?.addEventListener('click', () => {
+    if (!currentTitleId || !likeBtn) return;
+    if (likedSet.has(currentTitleId)) {
+      likedSet.delete(currentTitleId);
+      likeBtn.classList.remove('is-active');
+    } else {
+      likedSet.add(currentTitleId);
+      likeBtn.classList.add('is-active');
+    }
+  });
+
+  window.openTitleDetail = openModal;
+</script>

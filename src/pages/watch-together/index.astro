@@ -1,0 +1,497 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+import { DURATIONS, GENRES, MEDIA_TYPES, MOODS } from '../../data/catalog';
+---
+
+<BaseLayout title="Watch Together — Filters | Netflix" activePage="watch-together">
+  <div class="wt-page wt-filters-page">
+    <a href="/" class="wt-back-link" data-testid="back-to-home">‹ Back to Home</a>
+
+    <div class="wt-top-row">
+      <FlowSteps step={1} />
+    </div>
+
+    <header class="wt-header">
+      <h1 class="wt-title">What are we watching tonight?</h1>
+      <p class="wt-subtitle">
+        Add everyone watching and narrow down the catalog together before voting on your top picks.
+      </p>
+    </header>
+
+    <section class="wt-panel filters-panel">
+      <!-- Who's Watching (Participants Section) -->
+      <div class="filter-group filter-group--people">
+        <div class="filter-group__head">
+          <h2 class="filter-group__label">Who's watching?</h2>
+          <span class="filter-group__hint">Add everyone who will vote (at least 2 people)</span>
+        </div>
+
+        <div class="participants-bar" id="participants-list" aria-live="polite"></div>
+
+        <form class="add-person-form" id="add-person-form" novalidate>
+          <input
+            type="text"
+            id="person-name-input"
+            class="person-input"
+            placeholder="Add a person's name (e.g., Sam, Alex)..."
+            maxlength="24"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn--outline btn--sm" id="add-person-btn">+ Add Person</button>
+        </form>
+        <p class="inline-feedback" id="people-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <!-- Movies or TV Shows -->
+      <div class="filter-group">
+        <div class="filter-group__head">
+          <h2 class="filter-group__label">Movies or TV Shows</h2>
+          <span class="filter-group__hint">Pick one</span>
+        </div>
+        <div class="pill-row" role="group" aria-label="Movies or TV Shows">
+          {MEDIA_TYPES.map((type) => (
+            <button type="button" class="pill" data-filter-type="mediaType" data-value={type} aria-pressed="false">
+              <span class="pill-check" aria-hidden="true"></span>
+              <span>{type}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Genre -->
+      <div class="filter-group">
+        <div class="filter-group__head">
+          <h2 class="filter-group__label">Genre</h2>
+          <span class="filter-group__hint">Pick one or more</span>
+        </div>
+        <div class="pill-row" role="group" aria-label="Genre">
+          {GENRES.map((genre) => (
+            <button type="button" class="pill" data-filter-type="genre" data-value={genre} aria-pressed="false">
+              <span class="pill-check" aria-hidden="true"></span>
+              <span>{genre}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Mood -->
+      <div class="filter-group">
+        <div class="filter-group__head">
+          <h2 class="filter-group__label">Mood</h2>
+          <span class="filter-group__hint">Pick one or more</span>
+        </div>
+        <div class="pill-row" role="group" aria-label="Mood">
+          {MOODS.map((mood) => (
+            <button type="button" class="pill" data-filter-type="mood" data-value={mood} aria-pressed="false">
+              <span class="pill-check" aria-hidden="true"></span>
+              <span>{mood}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Duration -->
+      <div class="filter-group">
+        <div class="filter-group__head">
+          <h2 class="filter-group__label">Duration</h2>
+          <span class="filter-group__hint">Pick one</span>
+        </div>
+        <div class="pill-row" role="group" aria-label="Duration">
+          {DURATIONS.map((dur) => (
+            <button type="button" class="pill" data-filter-type="duration" data-value={dur} aria-pressed="false">
+              <span class="pill-check" aria-hidden="true"></span>
+              <span>{dur}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <div class="wt-footer-bar">
+      <div class="wt-footer-left">
+        <button type="button" class="btn btn--outline" id="reset-filters-btn" data-testid="reset-filters">
+          Reset Filters
+        </button>
+        <p class="selected-summary" id="selected-summary">No filters selected yet</p>
+      </div>
+
+      <div class="wt-footer-right">
+        <span class="match-counter" id="match-counter">Select at least one filter</span>
+        <button type="button" class="btn btn--primary btn--lg" id="apply-filters-btn" data-testid="apply-filters" disabled>
+          Apply Filters
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .wt-filters-page {
+    max-width: 1120px;
+  }
+
+  .filters-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .filter-group__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group__label {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--nf-white);
+  }
+
+  .filter-group__hint {
+    font-size: 13px;
+    color: var(--nf-text-dim);
+  }
+
+  .filter-divider {
+    height: 1px;
+    background: var(--nf-border);
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pill-check {
+    display: none;
+    font-weight: 800;
+  }
+
+  .pill--selected .pill-check {
+    display: inline;
+  }
+
+  .pill--selected .pill-check::before {
+    content: '✓';
+  }
+
+  .participants-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  :global(.person-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #232323;
+    border: 1px solid #3c3c3c;
+    border-radius: var(--nf-radius-pill);
+    padding: 5px 10px 5px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nf-white);
+  }
+
+  :global(.person-chip__avatar) {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--nf-white);
+    text-transform: uppercase;
+  }
+
+  :global(.person-chip__remove) {
+    background: transparent;
+    border: none;
+    color: var(--nf-text-muted);
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 50%;
+    transition: color var(--nf-transition), background-color var(--nf-transition);
+  }
+
+  :global(.person-chip__remove:hover) {
+    color: var(--nf-white);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .add-person-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .person-input {
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+    background: #141414;
+    border: 1px solid var(--nf-border-strong);
+    border-radius: var(--nf-radius-sm);
+    color: var(--nf-white);
+    padding: 9px 14px;
+    font-size: 14px;
+    transition: border-color var(--nf-transition);
+  }
+
+  .person-input::placeholder {
+    color: var(--nf-text-dim);
+  }
+
+  .person-input:focus {
+    border-color: var(--nf-white);
+    outline: none;
+  }
+
+  .inline-feedback {
+    margin: 8px 0 0 0;
+    min-height: 18px;
+    font-size: 13px;
+    color: #f87171;
+  }
+
+  .wt-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .selected-summary {
+    margin: 0;
+    font-size: 14px;
+    color: var(--nf-text-muted);
+  }
+
+  .match-counter {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--nf-white);
+  }
+
+  .match-counter.is-muted {
+    color: var(--nf-text-dim);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  import type { DurationBucket, Genre, MediaType, Mood } from '../../data/catalog';
+  import {
+    formatSelectedFilters,
+    hasAnyFilter,
+    loadState,
+    pickNextAvatarColor,
+    saveState,
+    selectShortlist,
+  } from '../../lib/watchTogetherStore';
+
+  const state = loadState();
+
+  const participantsEl = document.getElementById('participants-list') as HTMLElement;
+  const addPersonForm = document.getElementById('add-person-form') as HTMLFormElement;
+  const personInput = document.getElementById('person-name-input') as HTMLInputElement;
+  const peopleFeedback = document.getElementById('people-feedback') as HTMLElement;
+  const selectedSummary = document.getElementById('selected-summary') as HTMLElement;
+  const matchCounter = document.getElementById('match-counter') as HTMLElement;
+  const resetBtn = document.getElementById('reset-filters-btn') as HTMLButtonElement;
+  const applyBtn = document.getElementById('apply-filters-btn') as HTMLButtonElement;
+  const pillBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-type]'));
+
+  function escapeHtml(text: string): string {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
+  function renderParticipants() {
+    participantsEl.innerHTML = state.participants
+      .map(
+        (p) => `
+        <span class="person-chip" data-person-id="${p.id}">
+          <span class="person-chip__avatar" style="background: ${p.color};">${escapeHtml(p.name.charAt(0))}</span>
+          <span>${escapeHtml(p.name)}</span>
+          <button type="button" class="person-chip__remove" data-remove-person="${p.id}" aria-label="Remove ${escapeHtml(p.name)}" title="Remove ${escapeHtml(p.name)}">×</button>
+        </span>
+      `
+      )
+      .join('');
+
+    if (state.participants.length < 2) {
+      peopleFeedback.textContent = 'Add at least 2 people so everyone can vote together.';
+    } else if (peopleFeedback.textContent?.includes('at least 2')) {
+      peopleFeedback.textContent = '';
+    }
+  }
+
+  function renderFilters() {
+    for (const btn of pillBtns) {
+      const kind = btn.dataset.filterType;
+      const val = btn.dataset.value ?? '';
+      let active = false;
+      if (kind === 'mediaType') active = state.filters.mediaType === val;
+      if (kind === 'genre') active = state.filters.genres.includes(val as Genre);
+      if (kind === 'mood') active = state.filters.moods.includes(val as Mood);
+      if (kind === 'duration') active = state.filters.duration === val;
+
+      btn.classList.toggle('pill--selected', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+
+    const anyFilter = hasAnyFilter(state.filters);
+    const pills = formatSelectedFilters(state.filters);
+    const selection = selectShortlist(state.filters, 0);
+    const enoughPeople = state.participants.length >= 2;
+
+    if (!anyFilter) {
+      selectedSummary.textContent = 'No filters selected yet';
+      matchCounter.textContent = enoughPeople ? 'Select at least one filter' : 'Add at least 2 voters';
+      matchCounter.classList.add('is-muted');
+      applyBtn.disabled = true;
+    } else {
+      selectedSummary.textContent = `Selected: ${pills.join(' · ')}`;
+      const noun =
+        state.filters.mediaType === 'Movies'
+          ? selection.totalExactCount === 1
+            ? 'movie'
+            : 'movies'
+          : state.filters.mediaType === 'TV Shows'
+            ? selection.totalExactCount === 1
+              ? 'show'
+              : 'shows'
+            : selection.totalExactCount === 1
+              ? 'title'
+              : 'titles';
+
+      if (selection.totalExactCount >= 5) {
+        matchCounter.textContent = `${selection.totalExactCount} ${noun} match`;
+      } else if (selection.totalExactCount > 0) {
+        matchCounter.textContent = `${selection.totalExactCount} exact ${noun} + close picks`;
+      } else {
+        matchCounter.textContent = '5 closest matches ready';
+      }
+      matchCounter.classList.remove('is-muted');
+      applyBtn.disabled = !enoughPeople;
+    }
+  }
+
+  function syncAndRender() {
+    saveState(state);
+    renderParticipants();
+    renderFilters();
+  }
+
+  participantsEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-remove-person]');
+    if (!btn) return;
+    const id = btn.dataset.removePerson;
+    state.participants = state.participants.filter((p) => p.id !== id);
+    if (id && state.votes[id]) {
+      delete state.votes[id];
+    }
+    peopleFeedback.textContent = '';
+    syncAndRender();
+  });
+
+  addPersonForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = personInput.value.trim();
+    if (!raw) {
+      peopleFeedback.textContent = 'Enter a name to add a participant.';
+      personInput.focus();
+      return;
+    }
+    if (state.participants.length >= 10) {
+      peopleFeedback.textContent = 'Maximum of 10 participants per session.';
+      return;
+    }
+    const duplicate = state.participants.some((p) => p.name.toLowerCase() === raw.toLowerCase());
+    if (duplicate) {
+      peopleFeedback.textContent = `"${raw}" is already in the group.`;
+      personInput.select();
+      return;
+    }
+
+    state.participants.push({
+      id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: raw,
+      color: pickNextAvatarColor(state.participants),
+    });
+    personInput.value = '';
+    peopleFeedback.textContent = '';
+    syncAndRender();
+    personInput.focus();
+  });
+
+  personInput.addEventListener('input', () => {
+    if (peopleFeedback.textContent && !peopleFeedback.textContent.includes('at least 2')) {
+      peopleFeedback.textContent = '';
+    }
+  });
+
+  for (const btn of pillBtns) {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.filterType;
+      const val = btn.dataset.value ?? '';
+
+      if (kind === 'mediaType') {
+        const next = val as MediaType;
+        state.filters.mediaType = state.filters.mediaType === next ? null : next;
+      } else if (kind === 'genre') {
+        const g = val as Genre;
+        const idx = state.filters.genres.indexOf(g);
+        if (idx >= 0) state.filters.genres.splice(idx, 1);
+        else state.filters.genres.push(g);
+      } else if (kind === 'mood') {
+        const m = val as Mood;
+        const idx = state.filters.moods.indexOf(m);
+        if (idx >= 0) state.filters.moods.splice(idx, 1);
+        else state.filters.moods.push(m);
+      } else if (kind === 'duration') {
+        const d = val as DurationBucket;
+        state.filters.duration = state.filters.duration === d ? null : d;
+      }
+      syncAndRender();
+    });
+  }
+
+  resetBtn.addEventListener('click', () => {
+    state.filters = {
+      mediaType: null,
+      genres: [],
+      moods: [],
+      duration: null,
+    };
+    state.shuffleSeed = 0;
+    syncAndRender();
+  });
+
+  applyBtn.addEventListener('click', () => {
+    if (applyBtn.disabled) return;
+    const selection = selectShortlist(state.filters, 0);
+    state.shortlistIds = selection.shortlist.map((s) => s.item.id);
+    state.shuffleSeed = 0;
+    state.votes = {};
+    state.tieBreakerWinnerId = null;
+    saveState(state);
+    window.location.href = '/watch-together/shortlist';
+  });
+
+  syncAndRender();
+</script>
