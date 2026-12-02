@@ -2,11 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlowSteps from '../../components/FlowSteps.astro';
 import { DURATIONS, GENRES, MEDIA_TYPES, MOODS } from '../../data/catalog';
+import { withBase } from '../../lib/url';
 ---
 
 <BaseLayout title="Watch Together — Filters | Netflix" activePage="watch-together">
   <div class="wt-page wt-filters-page">
-    <a href="/" class="wt-back-link" data-testid="back-to-home">‹ Back to Home</a>
+    <a href={withBase('/')} class="wt-back-link" data-testid="back-to-home">‹ Back to Home</a>
 
     <div class="wt-top-row">
       <FlowSteps step={1} />
@@ -303,6 +304,7 @@ import { DURATIONS, GENRES, MEDIA_TYPES, MOODS } from '../../data/catalog';
     saveState,
     selectShortlist,
   } from '../../lib/watchTogetherStore';
+  import { withBase } from '../../lib/url';
 
   const state = loadState();
 
@@ -490,7 +492,7 @@ import { DURATIONS, GENRES, MEDIA_TYPES, MOODS } from '../../data/catalog';
     state.votes = {};
     state.tieBreakerWinnerId = null;
     saveState(state);
-    window.location.href = '/watch-together/shortlist';
+    window.location.href = withBase('/watch-together/shortlist');
   });
 
   syncAndRender();

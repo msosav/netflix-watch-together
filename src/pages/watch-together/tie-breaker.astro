@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlowSteps from '../../components/FlowSteps.astro';
+import { withBase } from '../../lib/url';
 ---
 
 <BaseLayout title="Watch Together — Tie Breaker | Netflix" activePage="watch-together">
   <div class="wt-page tie-breaker-page">
     <div class="tb-top-bar">
-      <a href="/watch-together/podium" class="btn btn--outline btn--sm" id="back-to-podium-btn">
+      <a href={withBase('/watch-together/podium')} class="btn btn--outline btn--sm" id="back-to-podium-btn">
         ‹ Back to Podium
       </a>
       <FlowSteps step={5} showTieBreaker={true} />
@@ -97,7 +98,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
             <button type="button" class="btn btn--outline" id="spin-again-btn" data-testid="spin-again-btn">
               Spin Again
             </button>
-            <a href="/watch-together" class="btn btn--outline">Change Filters</a>
+            <a href={withBase('/watch-together')} class="btn btn--outline">Change Filters</a>
           </div>
         </div>
       </div>

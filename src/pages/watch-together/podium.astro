@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlowSteps from '../../components/FlowSteps.astro';
+import { withBase } from '../../lib/url';
 ---
 
 <BaseLayout title="Watch Together — Voting Results | Netflix" activePage="watch-together">
@@ -15,7 +16,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
       <div class="tie-banner" id="tie-banner" hidden>
         <span class="tie-banner__pill">TIE DETECTED</span>
         <span id="tie-banner-text">2 titles tied for #1</span>
-        <a href="/watch-together/tie-breaker" class="btn btn--red btn--sm" data-testid="tie-breaker-btn-top">
+        <a href={withBase('/watch-together/tie-breaker')} class="btn btn--red btn--sm" data-testid="tie-breaker-btn-top">
           Tie Breaker →
         </a>
       </div>
@@ -38,10 +39,10 @@ import FlowSteps from '../../components/FlowSteps.astro';
 
     <div class="wt-footer-bar">
       <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <a href="/watch-together/voting" class="btn btn--outline">‹ Vote Again</a>
-        <a href="/watch-together" class="btn btn--ghost">Change Filters</a>
+        <a href={withBase('/watch-together/voting')} class="btn btn--outline">‹ Vote Again</a>
+        <a href={withBase('/watch-together')} class="btn btn--ghost">Change Filters</a>
       </div>
-      <a href="/" class="btn btn--ghost">Back to Netflix Home</a>
+      <a href={withBase('/')} class="btn btn--ghost">Back to Netflix Home</a>
     </div>
   </div>
 </BaseLayout>
@@ -401,6 +402,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
     saveState,
     type LeaderboardEntry,
   } from '../../lib/watchTogetherStore';
+  import { withBase } from '../../lib/url';
 
   const state = loadState();
   if (state.shortlistIds.length < 3) {
@@ -502,7 +504,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
             .join('')}
         </div>
 
-        <a href="/watch-together/tie-breaker" class="btn btn--red btn--lg podium-tie-cta" data-testid="tie-breaker-btn">
+        <a href="${withBase('/watch-together/tie-breaker')}" class="btn btn--red btn--lg podium-tie-cta" data-testid="tie-breaker-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 3v9l6.36 6.36M12 12 5.64 18.36M12 12h9" />

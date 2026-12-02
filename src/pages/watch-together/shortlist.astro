@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlowSteps from '../../components/FlowSteps.astro';
+import { withBase } from '../../lib/url';
 ---
 
 <BaseLayout title="Watch Together — Your Shortlist | Netflix" activePage="watch-together">
@@ -29,7 +30,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
     <section class="shortlist-grid" id="shortlist-grid" aria-label="Shortlisted titles"></section>
 
     <div class="wt-footer-bar">
-      <a href="/watch-together" class="btn btn--outline" data-testid="back-to-filters">
+      <a href={withBase('/watch-together')} class="btn btn--outline" data-testid="back-to-filters">
         ‹ Back to Filters
       </a>
 
@@ -189,6 +190,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
     saveState,
     selectShortlist,
   } from '../../lib/watchTogetherStore';
+  import { withBase } from '../../lib/url';
 
   const state = loadState();
 
@@ -283,7 +285,7 @@ import FlowSteps from '../../components/FlowSteps.astro';
     state.votes = {};
     state.tieBreakerWinnerId = null;
     saveState(state);
-    window.location.href = '/watch-together/voting';
+    window.location.href = withBase('/watch-together/voting');
   });
 
   render();
