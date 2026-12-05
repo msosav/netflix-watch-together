@@ -40,6 +40,14 @@ import { withBase } from '../../lib/url';
             autocomplete="off"
           />
           <button type="submit" class="btn btn--outline btn--sm" id="add-person-btn">+ Add Person</button>
+          <button
+            type="button"
+            class="btn btn--outline btn--sm remove-all-people-btn"
+            id="remove-all-people-btn"
+            data-testid="remove-all-people"
+          >
+            Remove All
+          </button>
         </form>
         <p class="inline-feedback" id="people-feedback" aria-live="polite"></p>
       </div>
@@ -191,6 +199,21 @@ import { withBase } from '../../lib/url';
     margin-bottom: 14px;
   }
 
+  .participants-bar:empty {
+    margin-bottom: 0;
+  }
+
+  .remove-all-people-btn {
+    color: var(--nf-text-muted);
+    border-color: var(--nf-border);
+  }
+
+  .remove-all-people-btn:hover:not(:disabled) {
+    color: #fca5a5;
+    border-color: rgba(229, 9, 20, 0.65);
+    background: rgba(229, 9, 20, 0.12);
+  }
+
   :global(.person-chip) {
     display: inline-flex;
     align-items: center;
@@ -311,6 +334,7 @@ import { withBase } from '../../lib/url';
   const participantsEl = document.getElementById('participants-list') as HTMLElement;
   const addPersonForm = document.getElementById('add-person-form') as HTMLFormElement;
   const personInput = document.getElementById('person-name-input') as HTMLInputElement;
+  const removeAllPeopleBtn = document.getElementById('remove-all-people-btn') as HTMLButtonElement;
   const peopleFeedback = document.getElementById('people-feedback') as HTMLElement;
   const selectedSummary = document.getElementById('selected-summary') as HTMLElement;
   const matchCounter = document.getElementById('match-counter') as HTMLElement;
@@ -334,6 +358,8 @@ import { withBase } from '../../lib/url';
       `
       )
       .join('');
+
+    removeAllPeopleBtn.disabled = state.participants.length === 0;
 
     if (state.participants.length < 2) {
       peopleFeedback.textContent = 'Add at least 2 people so everyone can vote together.';
@@ -409,6 +435,16 @@ import { withBase } from '../../lib/url';
     }
     peopleFeedback.textContent = '';
     syncAndRender();
+  });
+
+  removeAllPeopleBtn.addEventListener('click', () => {
+    if (state.participants.length === 0) return;
+    state.participants = [];
+    state.votes = {};
+    state.tieBreakerWinnerId = null;
+    peopleFeedback.textContent = '';
+    syncAndRender();
+    personInput.focus();
   });
 
   addPersonForm.addEventListener('submit', (e) => {

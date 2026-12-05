@@ -397,6 +397,7 @@ import { withBase } from '../../lib/url';
   import { renderPosterHtml } from '../../lib/posterArt';
   import {
     computeLeaderboard,
+    DEFAULT_PARTICIPANTS,
     DEFAULT_SHORTLIST_IDS,
     loadState,
     saveState,
@@ -405,6 +406,9 @@ import { withBase } from '../../lib/url';
   import { withBase } from '../../lib/url';
 
   const state = loadState();
+  if (state.participants.length < 2) {
+    state.participants = DEFAULT_PARTICIPANTS.map((p) => ({ ...p }));
+  }
   if (state.shortlistIds.length < 3) {
     state.shortlistIds = [...DEFAULT_SHORTLIST_IDS];
   }

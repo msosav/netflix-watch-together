@@ -595,12 +595,25 @@ import { withBase } from '../../lib/url';
 <script>
   import { CATALOG_BY_ID } from '../../data/catalog';
   import { renderPosterHtml } from '../../lib/posterArt';
-  import { DEFAULT_SHORTLIST_IDS, loadState, saveState } from '../../lib/watchTogetherStore';
+  import {
+    DEFAULT_PARTICIPANTS,
+    DEFAULT_SHORTLIST_IDS,
+    loadState,
+    saveState,
+  } from '../../lib/watchTogetherStore';
   import { withBase } from '../../lib/url';
 
   const state = loadState();
+  let stateChanged = false;
+  if (state.participants.length < 2) {
+    state.participants = DEFAULT_PARTICIPANTS.map((p) => ({ ...p }));
+    stateChanged = true;
+  }
   if (state.shortlistIds.length < 3) {
     state.shortlistIds = [...DEFAULT_SHORTLIST_IDS];
+    stateChanged = true;
+  }
+  if (stateChanged) {
     saveState(state);
   }
 

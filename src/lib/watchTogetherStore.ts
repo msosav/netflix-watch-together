@@ -105,10 +105,9 @@ export function loadState(): WatchTogetherState {
     const parsed = JSON.parse(raw) as Partial<WatchTogetherState>;
     const defaults = createDefaultState();
     return {
-      participants:
-        Array.isArray(parsed.participants) && parsed.participants.length > 0
-          ? parsed.participants
-          : defaults.participants,
+      participants: Array.isArray(parsed.participants)
+        ? parsed.participants
+        : defaults.participants,
       filters: {
         mediaType: parsed.filters?.mediaType ?? null,
         genres: Array.isArray(parsed.filters?.genres) ? parsed.filters.genres : [],
