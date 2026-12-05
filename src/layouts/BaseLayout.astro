@@ -19,17 +19,23 @@ const { title, activePage = 'home', overlayNav = false } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Streamly Watch Together — Interactive group movie selection UI prototype." />
+    <meta name="description" content="Educational academic UI prototype demonstrating a Watch Together group movie selection flow. Not affiliated with Netflix; fictional catalog only, no login or personal data collected." />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <title>{title}</title>
   </head>
   <body>
+    <div class="edu-banner" role="note" aria-label="Educational prototype disclaimer">
+      <span class="edu-banner__badge">EDUCATIONAL PROTOTYPE</span>
+      <span class="edu-banner__text">
+        For academic demonstration only — not affiliated with Netflix. Fictional catalog; no accounts, passwords, or personal data are collected.
+      </span>
+    </div>
     <TopNav activePage={activePage} overlay={overlayNav} />
     <main>
       <slot />
     </main>
     <footer class="prototype-footer">
-      Streamly · Interactive UI prototype with a fictional catalog for demonstration purposes only.
+      <strong>Educational Disclaimer:</strong> This interactive prototype was built strictly for educational and academic UI/UX demonstration purposes. It is not affiliated with, endorsed by, or connected to Netflix, Inc. All movies and shows are fictional, and this site does not collect login credentials or personal information.
     </footer>
     <TitleDetailModal />
     <VideoPlayerOverlay />

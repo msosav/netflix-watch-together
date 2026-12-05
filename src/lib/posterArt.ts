@@ -166,7 +166,7 @@ export function renderPosterHtml(
   options: { variant?: 'landscape' | 'portrait' | 'square'; showTitle?: boolean; badge?: string } = {}
 ): string {
   const { variant = 'landscape', showTitle = true, badge } = options;
-  const tagLabel = item.type === 'TV Shows' ? 'ORIGINAL SERIES' : 'ORIGINAL FILM';
+  const tagLabel = item.type === 'TV Shows' ? 'N SERIES' : 'N FILM';
   const badgeHtml = badge ? `<span class="poster-corner-badge">${escapeHtml(badge)}</span>` : '';
   const titleHtml = showTitle
     ? `<div class="poster-overlay-text">

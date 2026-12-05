@@ -20,6 +20,7 @@
   --nf-text-secondary: #e5e5e5;
   --nf-text-muted: #a3a3a3;
   --nf-text-dim: #737373;
+  --nf-banner-height: 30px;
   --nf-nav-height: 70px;
   --nf-radius-sm: 4px;
   --nf-radius-md: 8px;
@@ -69,11 +70,50 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+/* ==================== EDUCATIONAL DISCLAIMER BANNER ==================== */
+
+.edu-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: var(--nf-banner-height);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 16px;
+  background: #0b0b0b;
+  border-bottom: 1px solid rgba(229, 9, 20, 0.4);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--nf-text-muted);
+  text-align: center;
+  flex-wrap: wrap;
+}
+
+.edu-banner__badge {
+  background: rgba(229, 9, 20, 0.2);
+  border: 1px solid rgba(229, 9, 20, 0.65);
+  color: #fca5a5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.edu-banner__text {
+  color: var(--nf-text-secondary);
+}
+
 /* ==================== TOP NAVIGATION ==================== */
 
 .top-nav {
   position: fixed;
-  top: 0;
+  top: var(--nf-banner-height);
   left: 0;
   right: 0;
   height: var(--nf-nav-height);
@@ -406,7 +446,7 @@ input:focus-visible,
 /* ==================== WATCH TOGETHER PAGE SHELL ==================== */
 
 .wt-page {
-  padding-top: calc(var(--nf-nav-height) + 28px);
+  padding-top: calc(var(--nf-banner-height) + var(--nf-nav-height) + 28px);
   padding-bottom: 72px;
   padding-left: 48px;
   padding-right: 48px;
@@ -950,11 +990,18 @@ input:focus-visible,
 /* ==================== PROTOTYPE FOOTER ==================== */
 
 .prototype-footer {
-  padding: 20px 48px 32px;
+  padding: 22px 48px 34px;
   text-align: center;
   font-size: 12px;
-  color: var(--nf-text-dim);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  line-height: 1.55;
+  color: var(--nf-text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.prototype-footer strong {
+  color: var(--nf-text-secondary);
 }
 
 /* ==================== RESPONSIVE ==================== */
