@@ -5,7 +5,7 @@
       <div class="detail-modal__hero-fade"></div>
       <button type="button" class="detail-modal__close" id="detail-close-btn" aria-label="Close title details">✕</button>
       <div class="detail-modal__hero-content">
-        <span class="poster-n-label" id="detail-type-label" style="font-size: 12px; display: block; margin-bottom: 6px;">N FILM</span>
+        <span class="poster-n-label" id="detail-type-label" style="font-size: 12px; display: block; margin-bottom: 6px;">ORIGINAL FILM</span>
         <h2 class="detail-modal__title" id="detail-modal-title">Title</h2>
         <div class="detail-modal__actions">
           <button type="button" class="btn btn--primary" id="detail-play-btn">
@@ -85,7 +85,7 @@
       heroBg.innerHTML = renderPosterHtml(item, { variant: 'landscape', showTitle: false });
     }
     if (typeLabel) {
-      typeLabel.textContent = item.type === 'TV Shows' ? 'N SERIES' : 'N FILM';
+      typeLabel.textContent = item.type === 'TV Shows' ? 'ORIGINAL SERIES' : 'ORIGINAL FILM';
     }
     if (titleEl) {
       titleEl.textContent = item.title;

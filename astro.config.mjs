@@ -5,5 +5,5 @@ const isGitHubPages = process.env.GITHUB_ACTIONS === 'true';
 export default defineConfig({
   output: 'static',
   site: 'https://msosav.github.io',
-  base: isGitHubPages ? '/netflix-watch-together' : '/',
+  base: isGitHubPages ? '/watch-together-prototype' : '/',
 });

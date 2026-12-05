@@ -4,14 +4,14 @@ import { FEATURED_TITLE, HOME_ROWS } from '../data/catalog';
 import { renderPosterHtml } from '../lib/posterArt';
 ---
 
-<BaseLayout title="Netflix — Home" activePage="home" overlayNav={true}>
+<BaseLayout title="Streamly — Home" activePage="home" overlayNav={true}>
   <section class="hero">
     <div class="hero__backdrop" set:html={renderPosterHtml(FEATURED_TITLE, { variant: 'landscape', showTitle: false })} />
     <div class="hero__gradient" aria-hidden="true"></div>
     <div class="hero__bottom-fade" aria-hidden="true"></div>
 
     <div class="hero__content">
-      <div class="hero__eyebrow">N SERIES</div>
+      <div class="hero__eyebrow">ORIGINAL SERIES</div>
       <h1 class="hero__title">{FEATURED_TITLE.title}</h1>
       <div class="hero__rank">
         <span class="rank-pill">TOP 10</span>

@@ -47,7 +47,7 @@ export interface LeaderboardResult {
   totalVoters: number;
 }
 
-const STORAGE_KEY = 'netflix_watch_together_v1';
+const STORAGE_KEY = 'streamly_watch_together_v1';
 
 export const AVATAR_COLORS = [
   '#5468B5',
